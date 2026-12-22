@@ -1,276 +1,251 @@
 
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lorette — Un monde à part</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lorette — Notre petit univers</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=Cormorant+Garamond:wght@400;500;600&display=swap');
-
-:root {
-  --ink:#34384b;
-  --muted:#777b91;
-  --paper:#f8f7fb;
-  --lav:#e9e5f5;
-  --purple:#9286b7;
-  --line:#e4e0ed;
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap');
+:root{
+ --bg:#f8f7fb;--ink:#38394d;--muted:#85849a;
+ --purple:#9487b9;--pale:#eae5f5;--line:#e7e2ee;
 }
 *{box-sizing:border-box}
-body{
- margin:0;background:var(--paper);color:var(--ink);
- font-family:'DM Sans',sans-serif;font-weight:300;
- min-height:100vh;
-}
-button,input{font:inherit}
-button{cursor:pointer}
-#app{min-height:100vh;overflow:hidden}
-header{
- padding:23px 7%;display:flex;justify-content:space-between;
- align-items:center;border-bottom:1px solid var(--line);
-}
-.brand{font-size:12px;letter-spacing:4px}
-.date{font-size:11px;color:var(--muted)}
-main{max-width:780px;margin:auto;padding:65px 24px 100px}
-.screen{display:none;animation:appear .8s ease}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif;font-weight:300}
+header{height:65px;padding:0 6%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);font-size:11px;letter-spacing:3px}
+main{max-width:850px;margin:auto;padding:55px 23px 90px}
+.screen{display:none;animation:fade .7s ease}
 .screen.active{display:block}
-@keyframes appear{
- from{opacity:0;transform:translateY(12px)}
- to{opacity:1;transform:translateY(0)}
-}
-.eyebrow{
- text-transform:uppercase;letter-spacing:3px;
- font-size:10px;color:var(--purple);margin-bottom:22px;
-}
-h1,h2,h3{
- font-family:'Cormorant Garamond',serif;font-weight:400;
-}
-h1{font-size:clamp(60px,13vw,105px);line-height:.9;margin:15px 0}
-h2{font-size:clamp(36px,8vw,57px);line-height:1.05;margin:15px 0}
-h3{font-size:30px}
-p{line-height:1.9;color:var(--muted);font-size:14px}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+h1,h2,h3{font-family:'Cormorant Garamond',serif;font-weight:400}
+h1{font-size:clamp(65px,14vw,105px);margin:10px 0}
+h2{font-size:clamp(38px,8vw,60px);margin:12px 0}
+h3{font-size:32px}
+p{font-size:14px;line-height:1.9;color:var(--muted)}
 .center{text-align:center}
-.illustration{
- height:230px;position:relative;display:grid;
- place-items:center;margin:20px 0 35px;
- background:
- radial-gradient(ellipse at 50% 70%,#d9d3ec 0%,transparent 55%),
- linear-gradient(160deg,#f3f0fa,#e5e9f4);
- border-radius:48% 48% 43% 43% / 35% 35% 55% 55%;
- overflow:hidden;
-}
-.moon{
- width:83px;height:83px;border-radius:50%;
- background:#fffdf6;box-shadow:0 0 45px #fff;
- position:relative;
-}
-.star{position:absolute;color:#fff;font-size:20px}
-.s1{top:22%;left:23%}.s2{top:35%;right:22%}
-.s3{bottom:24%;left:34%}.s4{top:17%;right:38%}
-button.primary{
- border:0;background:#777092;color:white;
- padding:14px 28px;border-radius:3px;
- letter-spacing:1px;font-size:12px;
- transition:.2s;
-}
-button.primary:hover{background:#5e5779;transform:translateY(-2px)}
-button.secondary{
- background:transparent;border:1px solid var(--line);
- padding:12px 20px;color:var(--ink);
-}
-.actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px}
-.card{
- background:white;border:1px solid var(--line);
- padding:27px;margin:22px 0;border-radius:5px;
-}
-input{
- display:block;width:100%;padding:15px;
- background:#fbfaff;border:1px solid var(--line);
- border-radius:3px;margin:18px 0;color:var(--ink);
- outline:none;text-align:center;letter-spacing:2px;
-}
-input:focus{border-color:var(--purple)}
-.feedback{min-height:25px;font-size:12px;color:#a16b83}
-.room{
- padding:23px 0;border-bottom:1px solid var(--line);
- display:flex;justify-content:space-between;align-items:center;
-}
-.room small{color:var(--muted)}
-.lock{color:#aaa1ba;font-size:13px}
-.memory{
- background:#f0edf7;padding:25px;margin:25px 0;
- border-left:2px solid #a79ac8;
-}
-footer{
- text-align:center;padding:30px;color:#aaa1b7;
- font-size:10px;letter-spacing:2px;
-}
-@media(max-width:500px){
- main{padding-top:45px}
- header{padding:18px}
- .illustration{height:190px}
-}
+.eyebrow{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--purple)}
+.art{height:230px;border-radius:48% 48% 42% 42%;margin:30px auto;background:radial-gradient(ellipse at 50% 80%,#c9c1e3,transparent 58%),linear-gradient(145deg,#e9e9f5,#f4eafa);position:relative;display:grid;place-items:center;overflow:hidden}
+.moon{width:75px;height:75px;border-radius:50%;background:#fffdf5;box-shadow:0 0 55px white}
+.star{position:absolute;color:white;font-size:23px}
+button{cursor:pointer;font-family:inherit}
+.primary{border:0;background:#82799e;color:white;padding:14px 25px;letter-spacing:1px;font-size:11px;margin:12px 4px;transition:.2s}
+.primary:hover{background:#615977;transform:translateY(-2px)}
+.secondary{background:transparent;border:1px solid var(--line);padding:12px 20px;color:var(--ink);font-size:11px}
+.card{background:white;border:1px solid var(--line);padding:25px;margin:20px 0}
+input{width:100%;padding:15px;border:1px solid var(--line);background:#faf9fd;text-align:center;outline:none;margin:15px 0;letter-spacing:2px}
+.feedback{font-size:12px;min-height:20px;color:#a07893}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px;margin:28px 0}
+.tile{border:1px solid var(--line);background:white;min-height:145px;padding:20px 12px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;transition:.2s}
+.tile:hover{background:#f0edf8;transform:translateY(-3px)}
+.tile .symbol{font-size:30px;color:#a59bc3}
+.tile strong{font-family:'Cormorant Garamond',serif;font-size:23px;font-weight:400}
+.tile small{font-size:10px;color:var(--muted)}
+.tile.locked{opacity:.55}
+.memory{padding:25px;background:#f0edf7;border-left:2px solid #a99dc6;margin:25px 0;text-align:left;line-height:2;color:#69657e;font-size:14px}
+.roomphoto{width:100%;height:220px;object-fit:cover;background:#eeeaf5}
+footer{text-align:center;padding:35px;font-size:10px;letter-spacing:2px;color:#aaa5b7}
+@media(max-width:500px){main{padding-top:40px}.grid{gap:9px}.tile{min-height:130px;padding:12px 6px}}
 </style>
 </head>
 <body>
-<div id="app">
 <header>
- <div class="brand">UN MONDE À PART</div>
- <div class="date">28 · 07 · 2025</div>
+ <span>LORETTE</span>
+ <span>28 · 07 · 2025</span>
 </header>
 <main>
 
+<!-- ACCUEIL -->
 <section class="screen active center" id="home">
- <div class="eyebrow">Une expérience créée pour une seule personne</div>
- <div class="illustration">
-  <span class="star s1">✧</span><span class="star s2">✦</span>
-  <span class="star s3">✧</span><span class="star s4">·</span>
-  <div class="moon"></div>
- </div>
+ <div class="eyebrow">Un monde qui n'attendait que toi</div>
+ <div class="art"><span class="star" style="top:20%;left:20%">✧</span><span class="star" style="right:22%;top:30%">✦</span><div class="moon"></div></div>
  <h1>Lorette</h1>
- <p>Il existe des rencontres que le hasard semble avoir préparées depuis longtemps.</p>
- <p>Quelque part, un monde attend que tu le découvres.</p>
- <div class="actions">
-  <button class="primary" onclick="show('intro')">ENTRER DANS CE MONDE</button>
- </div>
+ <p>Il existe des endroits que l'on ne trouve sur aucune carte.<br>Celui-ci a été créé pour toi.</p>
+ <button class="primary" onclick="show('intro')">COMMENCER LE VOYAGE</button>
 </section>
 
+<!-- INTRODUCTION -->
 <section class="screen center" id="intro">
- <div class="eyebrow">Avant le commencement</div>
- <h2>Tout a commencé<br>par un simple hasard.</h2>
- <p>Une vidéo. Un commentaire. Une personne qui décide de ne pas passer son chemin.</p>
- <p>Et sans le savoir, deux vies prennent une direction nouvelle.</p>
- <div class="memory">
-  Le premier secret de ce monde est caché dans le jour où tout a commencé.
- </div>
- <button class="primary" onclick="show('puzzle1')">DÉCOUVRIR LE PREMIER SECRET</button>
+ <div class="eyebrow">Le commencement</div>
+ <h2>Tout commence<br>quelque part.</h2>
+ <p>Un commentaire laissé sous une vidéo. Une personne qui le remarque. Un message envoyé sans savoir ce qu'il allait provoquer.</p>
+ <p>Le monde est immense, et pourtant deux personnes ont réussi à se trouver.</p>
+ <button class="primary" onclick="show('puzzle1')">DÉCOUVRIR</button>
 </section>
 
+<!-- PREMIERE ENIGME -->
 <section class="screen center" id="puzzle1">
- <div class="eyebrow">Épreuve 01 · Le commencement</div>
- <h2>La date oubliée</h2>
- <p>Ce n'est pas une date ordinaire. C'est le jour où un simple commentaire a changé la suite de deux histoires.</p>
+ <div class="eyebrow">Énigme 01</div>
+ <h2>Le jour où tout a changé</h2>
+ <p>Huit chiffres. Une date. Le début d'une histoire.</p>
  <div class="card">
-  <p>Entre les huit chiffres de cette date, sans espace ni ponctuation.</p>
-  <input id="answer1" placeholder="________" maxlength="8" inputmode="numeric">
-  <button class="primary" onclick="check(1)">OUVRIR LA PORTE</button>
-  <div class="feedback" id="feedback1"></div>
+  <input id="a1" placeholder="JJMMAAAA" maxlength="8" inputmode="numeric">
+  <button class="primary" onclick="check('a1','28072025','map')">OUVRIR</button>
+  <div class="feedback" id="f1"></div>
  </div>
 </section>
 
-<section class="screen center" id="room1">
- <div class="eyebrow">Première porte ouverte</div>
- <h2>Le hasard n'était peut-être pas si petit.</h2>
- <p>Tu as retrouvé le jour où tout a commencé.</p>
- <div class="memory">
-  Tu avais laissé un commentaire sous une vidéo TikTok. Elle l'a remarqué. Elle t'a écrit pour savoir ce qui n'allait pas.
-  <br><br>
-  Tu ne savais pas encore que tu allais attendre ses messages, aimer lui parler chaque jour et finir par ne plus imaginer tes journées sans elle.
+<!-- CARTE DU MONDE -->
+<section class="screen center" id="map">
+ <div class="eyebrow">Carte de votre histoire</div>
+ <h2>Les mondes de Lorette</h2>
+ <p>Chaque endroit renferme une partie de votre histoire. Certains secrets attendent encore d'être découverts.</p>
+ <div class="grid">
+  <button class="tile" onclick="show('tiktok')"><span class="symbol">✧</span><strong>Le premier message</strong><small>Chapitre 01 · Disponible</small></button>
+  <button class="tile" onclick="show('distance')"><span class="symbol">☾</span><strong>La distance</strong><small>Chapitre 02 · Disponible</small></button>
+  <button class="tile" onclick="show('reunion')"><span class="symbol">⌂</span><strong>Les retrouvailles</strong><small>Chapitre 03 · Disponible</small></button>
+  <button class="tile" onclick="show('garden')"><span class="symbol">❀</span><strong>Le jardin secret</strong><small>Chapitre 04 · Disponible</small></button>
+  <button class="tile" onclick="show('stars')"><span class="symbol">✦</span><strong>Les étoiles</strong><small>Chapitre 05 · Secret</small></button>
+  <button class="tile" onclick="show('future')"><span class="symbol">∞</span><strong>Le futur</strong><small>Chapitre 06 · Secret</small></button>
  </div>
- <p>Mais pour avancer, il faut retrouver l'endroit où vos chemins se sont croisés pour la première fois.</p>
- <button class="primary" onclick="show('puzzle2')">CONTINUER</button>
+ <button class="secondary" onclick="show('home')">RETOUR À L'ACCUEIL</button>
 </section>
 
+<!-- LE PREMIER MESSAGE -->
+<section class="screen center" id="tiktok">
+ <div class="eyebrow">Chapitre 01 · Le premier message</div>
+ <h2>Un simple commentaire.</h2>
+ <p>Tu ne cherchais peut-être rien de particulier ce jour-là. Tu as écrit quelques mots sous une vidéo. Elle les a vus.</p>
+ <div class="memory">Elle t'a écrit pour savoir ce qui n'allait pas. Et ce premier soir, tu as découvert que tu aimais déjà lui parler.</div>
+ <p>Après ce soir-là, tu attendais ses messages. Puis ils sont devenus une habitude, et cette habitude est devenue quelque chose de précieux.</p>
+ <button class="primary" onclick="show('puzzle2')">UNE QUESTION M'ATTEND</button>
+</section>
+
+<!-- ENIGME TIKTOK -->
 <section class="screen center" id="puzzle2">
- <div class="eyebrow">Épreuve 02 · Le premier passage</div>
- <h2>Le point de départ</h2>
- <p>Ce n'était ni une gare, ni une rue, ni un café.</p>
- <p>C'était un endroit où des milliers de personnes font défiler des vidéos chaque jour.</p>
+ <div class="eyebrow">Énigme 02 · Le début</div>
+ <h2>La première rencontre</h2>
+ <p>Avant les appels, avant les messages quotidiens, avant tout le reste… où cette histoire a-t-elle commencé ?</p>
  <div class="card">
-  <p>Sur quelle plateforme avez-vous commencé à vous parler ?</p>
-  <input id="answer2" placeholder="Ta réponse..." maxlength="30">
-  <button class="primary" onclick="check(2)">VALIDER</button>
-  <div class="feedback" id="feedback2"></div>
+  <input id="a2" placeholder="Ta réponse...">
+  <button class="primary" onclick="check('a2','tiktok','distance')">VALIDER</button>
+  <div class="feedback" id="f2"></div>
  </div>
 </section>
 
-<section class="screen center" id="room2">
- <div class="eyebrow">Deuxième porte ouverte</div>
- <h2>Des kilomètres<br>entre deux cœurs.</h2>
- <p>Les jours sont devenus des semaines, les semaines des mois.</p>
- <p>Il y avait les appels, les messages, FaceTime et cette envie de pouvoir enfin se retrouver.</p>
- <div class="illustration">
-  <span class="star s1">✦</span><span class="star s2">✧</span>
-  <span class="star s3">✦</span><div class="moon"></div>
- </div>
- <p>Mais un jour, quelqu'un a décidé de parcourir la distance.</p>
- <button class="primary" onclick="show('puzzle3')">SUIVRE LES ÉTOILES</button>
+<!-- DISTANCE -->
+<section class="screen center" id="distance">
+ <div class="eyebrow">Chapitre 02 · La distance</div>
+ <div class="art"><span class="star" style="left:20%;top:20%">✧</span><span class="star" style="right:20%;bottom:25%">✦</span><div class="moon"></div></div>
+ <h2>Deux endroits.<br>Un même sentiment.</h2>
+ <p>Il y avait les kilomètres, les appels, les messages, les moments où vous auriez voulu être ensemble plutôt que derrière un écran.</p>
+ <div class="memory">Pendant un an et demi, vous avez appris à vous aimer sans pouvoir vous retrouver physiquement.</div>
+ <p>Mais la distance n'a pas été la fin de votre histoire.</p>
+ <button class="primary" onclick="show('puzzle3')">CONTINUER</button>
 </section>
 
+<!-- ENIGME RETROUVAILLES -->
 <section class="screen center" id="puzzle3">
- <div class="eyebrow">Épreuve 03 · Le rapprochement</div>
- <h2>Le lieu des retrouvailles</h2>
- <p>Après tant de temps à vous voir à travers un écran, tu as enfin décidé de la rejoindre.</p>
+ <div class="eyebrow">Énigme 03 · Le rendez-vous</div>
+ <h2>Le lieu de la rencontre</h2>
+ <p>Une ville de Charente-Maritime. Une gare. Un banc à l'extérieur. Une passerelle à proximité.</p>
  <div class="card">
-  <p>Dans quelle ville se trouve le lieu de votre première rencontre en vrai ?</p>
-  <input id="answer3" placeholder="Nom de la ville...">
-  <button class="primary" onclick="check(3)">DÉVERROUILLER</button>
-  <div class="feedback" id="feedback3"></div>
+  <input id="a3" placeholder="Quelle ville ?">
+  <button class="primary" onclick="check('a3','larochelle','reunion')">OUVRIR LE SOUVENIR</button>
+  <div class="feedback" id="f3"></div>
  </div>
 </section>
 
-<section class="screen center" id="room3">
- <div class="eyebrow">Troisième porte ouverte</div>
- <h2>Enfin, devant toi.</h2>
- <p>Un an et demi à attendre. Des appels, des visages sur un écran, des moments où vous vous manquiez.</p>
- <p>Et puis ce jour-là, devant la gare, près de la passerelle, sur ce banc.</p>
- <div class="memory">
-  Vous étiez heureux, émus, un peu gênés aussi. Mais cette fois, vous étiez enfin au même endroit.
- </div>
- <p>Ce banc est devenu un endroit que le monde entier pourrait traverser sans comprendre ce qu'il représente.</p>
- <button class="primary" onclick="show('final')">DÉCOUVRIR LE DERNIER SECRET</button>
+<!-- REUNION -->
+<section class="screen center" id="reunion">
+ <div class="eyebrow">Chapitre 03 · Enfin réunis</div>
+ <h2>Le banc de La Rochelle.</h2>
+ <div class="art"><span class="star" style="top:25%;left:25%">✦</span><div class="moon"></div></div>
+ <p>Un an et demi après votre rencontre virtuelle, tu as décidé de la rejoindre.</p>
+ <p>Devant la gare, près de cette passerelle, vous vous êtes enfin retrouvés.</p>
+ <div class="memory">Tu étais heureux, ému. Vous étiez un peu gênés, peut-être, mais cette fois, vous étiez ensemble, dans le même endroit, sans écran entre vous.</div>
+ <p>Ce lieu est devenu un souvenir qui vous appartient.</p>
+ <button class="primary" onclick="show('garden')">DÉCOUVRIR LE JARDIN</button>
 </section>
 
-<section class="screen center" id="final">
- <div class="eyebrow">Pour toi, Lorette</div>
- <div class="illustration">
-  <span class="star s1">✧</span><span class="star s2">✦</span>
-  <span class="star s3">✧</span><div class="moon"></div>
+<!-- JARDIN -->
+<section class="screen center" id="garden">
+ <div class="eyebrow">Chapitre 04 · Le jardin secret</div>
+ <h2>Les petites choses.</h2>
+ <p>Il y a des choses que tu ne remarques peut-être pas chez toi, Lorette. Mais quelqu'un les voit.</p>
+ <div class="grid">
+  <button class="tile" onclick="reveal('v1')"><span class="symbol">❀</span><strong>Ta présence</strong><small>Toucher une fleur</small></button>
+  <button class="tile" onclick="reveal('v2')"><span class="symbol">✿</span><strong>Ton sourire</strong><small>Toucher une fleur</small></button>
+  <button class="tile" onclick="reveal('v3')"><span class="symbol">❁</span><strong>Nos conversations</strong><small>Toucher une fleur</small></button>
+  <button class="tile" onclick="reveal('v4')"><span class="symbol">❃</span><strong>Nos retrouvailles</strong><small>Toucher une fleur</small></button>
  </div>
- <h2>Mon amour,<br>ce n'est que le début.</h2>
- <p>Tu es ma femme, mon cœur, mon amour, ma princesse, mon ange, mon bébé.</p>
- <p>Je ne sais pas tout ce que l'avenir nous réserve. Mais je sais que je veux continuer à le découvrir avec toi.</p>
+ <div class="memory" id="flowerText">Choisis une fleur pour découvrir son secret.</div>
+ <button class="primary" onclick="show('stars')">SUIVRE LES ÉTOILES</button>
+</section>
+
+<!-- ETOILES -->
+<section class="screen center" id="stars">
+ <div class="eyebrow">Chapitre 05 · Les étoiles</div>
+ <h2>Il reste encore des choses à découvrir.</h2>
+ <p>Une dernière énigme permet d'accéder au ciel de votre histoire.</p>
+ <div class="card">
+  <p>Combien de personnes faut-il pour faire commencer cette histoire ?</p>
+  <input id="a4" placeholder="Un nombre...">
+  <button class="primary" onclick="check('a4','2','future')">DÉCOUVRIR LE CIEL</button>
+  <div class="feedback" id="f4"></div>
+ </div>
+</section>
+
+<!-- FUTUR -->
+<section class="screen center" id="future">
+ <div class="eyebrow">Chapitre 06 · La suite</div>
+ <div class="art"><span class="star" style="top:20%;left:20%">✧</span><span class="star" style="top:35%;right:18%">✦</span><div class="moon"></div></div>
+ <h2>Ce qui reste à écrire.</h2>
+ <p>Votre histoire a commencé sur TikTok. Elle a traversé des kilomètres. Elle vous a conduits jusqu'à ce banc, devant cette gare.</p>
+ <p>Mais il y a tellement de choses que vous n'avez pas encore vécues.</p>
+ <div class="memory">Les endroits que vous découvrirez. Les journées ordinaires qui deviendront de beaux souvenirs. Les projets, les rêves et toutes les fois où vous vous choisirez encore.</div>
+ <button class="primary" onclick="show('ending')">LIRE LE DERNIER MESSAGE</button>
+</section>
+
+<!-- FIN -->
+<section class="screen center" id="ending">
+ <div class="eyebrow">Pour toi, mon amour</div>
+ <h1>Lorette.</h1>
+ <h2>Ma femme de ma vie.</h2>
+ <p>Mon cœur, mon amour, ma chérie, mon bébé, ma princesse, mon ange.</p>
  <div class="memory">
-  Merci d'avoir vu ce commentaire.<br>
-  Merci d'avoir envoyé ce premier message.<br>
-  Merci d'être entrée dans ma vie.
-  <br><br>
-  <strong>Je t'aime, Lorette.</strong>
+ Merci d'avoir vu ce commentaire.<br>
+ Merci pour ce premier message.<br>
+ Merci pour tous ces jours à parler.<br>
+ Merci pour les kilomètres traversés.<br>
+ Merci pour ce banc à La Rochelle.<br><br>
+ Et merci d'être toi.<br><br>
+ Je ne veux pas seulement me souvenir de notre histoire. Je veux continuer à la vivre avec toi.
+ <br><br><strong>Je t'aime.</strong>
  </div>
- <p style="font-family:'Cormorant Garamond',serif;font-size:25px;color:#777092">28 juillet 2025 — et la suite nous appartient.</p>
+ <p>28 juillet 2025 — Le début de notre histoire, pas sa fin.</p>
+ <button class="secondary" onclick="show('map')">REVENIR EXPLORER LE MONDE</button>
 </section>
 
 </main>
-<footer>UNE HISTOIRE QUI CONTINUE · LORETTE</footer>
-</div>
+<footer>UN MONDE CRÉÉ POUR LORETTE · AVEC AMOUR</footer>
 
 <script>
-const answers={
- 1:["28072025"],
- 2:["tiktok"],
- 3:["larochelle","la rochelle"]
-};
-const next={
- 1:"room1",
- 2:"room2",
- 3:"room3"
-};
 function show(id){
- document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
- document.getElementById(id).classList.add("active");
- window.scrollTo({top:0,behavior:"smooth"});
+ document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ window.scrollTo({top:0,behavior:'smooth'});
 }
-function check(n){
- const input=document.getElementById("answer"+n);
- const feedback=document.getElementById("feedback"+n);
- const value=input.value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
- const accepted=answers[n].map(a=>a.normalize("NFD").replace(/[\u0300-\u036f]/g,""));
- if(accepted.includes(value)){
-  feedback.textContent="La porte s'ouvre…";
-  setTimeout(()=>show(next[n]),600);
+function check(input,answer,next){
+ const value=document.getElementById(input).value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s/g,'');
+ const target=answer.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s/g,'');
+ const feedback=document.getElementById('f'+input.slice(1));
+ if(value===target){
+  feedback.textContent='La porte vient de s’ouvrir…';
+  setTimeout(()=>show(next),700);
  }else{
-  feedback.textContent="Ce n'est pas encore la bonne réponse. Prends ton temps.";
+  feedback.textContent='Pas encore. Un indice se trouve dans ton histoire.';
  }
+}
+function reveal(id){
+ const messages={
+ v1:"Ta présence : même les journées les plus ordinaires peuvent devenir importantes quand tu es là.",
+ v2:"Ton sourire : il fait partie de ces détails que je voudrais ne jamais oublier.",
+ v3:"Nos conversations : tout a commencé par un message et je ne me suis jamais lassé de te parler.",
+ v4:"Nos retrouvailles : après tout ce temps, pouvoir enfin te voir en vrai restera un souvenir précieux."
+ };
+ document.getElementById('flowerText').textContent=messages[id];
 }
 </script>
 </body>
