@@ -1,506 +1,1554 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pour Lorette — Notre histoire</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap');
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10091e">
+<title>LORETTE — Notre monde secret</title>
 
-:root {
- --bg:#f8f6fa;
- --ink:#383747;
- --muted:#858194;
- --purple:#9283ac;
- --line:#e7e1eb;
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap');
+
+:root{
+ --bg:#10091e;
+ --panel:#1b1129;
+ --panel2:#261735;
+ --purple:#8e6ab1;
+ --gold:#d8b778;
+ --goldlight:#f3dfb6;
+ --white:#f7effa;
+ --muted:#b6a8c0;
+ --line:#614b70;
+ --green:#9dc49c;
 }
-* {box-sizing:border-box}
-body {
+
+*{box-sizing:border-box}
+
+body{
  margin:0;
  background:var(--bg);
- color:var(--ink);
+ color:var(--white);
  font-family:'DM Sans',sans-serif;
- font-weight:300;
+ min-height:100vh;
+ background-image:
+ radial-gradient(ellipse at 50% 0%,#38204c 0%,transparent 55%);
 }
-header {
- padding:20px;
+
+button,input{font:inherit}
+button{cursor:pointer}
+
+header{
+ height:64px;
  display:flex;
+ align-items:center;
  justify-content:space-between;
- border-bottom:1px solid var(--line);
+ padding:0 6%;
+ background:#10091eee;
+ border-bottom:1px solid #ffffff17;
+ position:sticky;
+ top:0;
+ z-index:20;
+ backdrop-filter:blur(15px);
+}
+
+.logo{
+ font-family:'Cinzel',serif;
+ color:var(--gold);
  letter-spacing:3px;
- font-size:11px;
+ font-size:12px;
 }
-main {max-width:850px;margin:auto;padding:40px 20px}
-.screen {display:none;animation:fade .6s ease}
-.screen.active {display:block}
-@keyframes fade {
- from {opacity:0;transform:translateY(12px)}
- to {opacity:1;transform:none}
+
+.status{
+ font-size:9px;
+ letter-spacing:2px;
+ color:var(--muted);
 }
-h1,h2,h3 {
- font-family:'Cormorant Garamond',serif;
+
+#game{
+ max-width:1050px;
+ margin:auto;
+ padding:25px 16px 75px;
+}
+
+.screen{display:none;animation:appear .5s ease}
+.screen.active{display:block}
+
+@keyframes appear{
+ from{opacity:0;transform:translateY(12px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
+h1,h2,h3{
+ font-family:'Cinzel',serif;
  font-weight:400;
 }
-h1 {font-size:90px;margin:15px 0}
-h2 {font-size:55px;line-height:1.05}
-p {font-size:14px;line-height:1.9;color:var(--muted)}
-.center {text-align:center}
-.eyebrow {
+
+h1{
+ font-size:clamp(38px,9vw,70px);
+ color:var(--goldlight);
+}
+
+h2{font-size:clamp(27px,6vw,43px)}
+h3{color:var(--goldlight);font-size:21px}
+
+p{
+ color:var(--muted);
+ font-size:14px;
+ line-height:1.9;
+}
+
+.center{text-align:center}
+.gold{color:var(--gold)}
+
+.kicker{
  font-size:10px;
- letter-spacing:3px;
- color:var(--purple);
+ letter-spacing:4px;
+ color:var(--gold);
  text-transform:uppercase;
 }
-.art {
- height:220px;
- max-width:600px;
- margin:30px auto;
- border-radius:50%;
- background:radial-gradient(ellipse at center,#d5cce7,#eeebf5);
- display:grid;
- place-items:center;
-}
-.moon {
- width:80px;height:80px;
- background:#fffdf6;
- border-radius:50%;
- box-shadow:0 0 50px white;
-}
-button {cursor:pointer;font-family:inherit}
-.primary {
- border:0;background:#827795;color:white;
- padding:15px 27px;
- letter-spacing:2px;
- font-size:10px;
- margin:12px 4px;
-}
-.secondary {
- background:transparent;
- border:1px solid var(--line);
- padding:13px 22px;
- color:var(--ink);
-}
-.card,.letter {
- background:white;
- border:1px solid var(--line);
- padding:25px;
- margin:22px 0;
-}
-.memory {
- background:#f0edf5;
- border-left:2px solid #a99cbd;
- padding:24px;
- margin:23px 0;
- text-align:left;
- line-height:2;
- color:#716b82;
-}
-input[type=text] {
- width:100%;
- padding:15px;
- background:#fbfaff;
- border:1px solid var(--line);
- text-align:center;
- margin:13px 0;
-}
-.feedback {font-size:12px;min-height:22px;color:#987b9b}
-.grid {
- display:grid;
- grid-template-columns:repeat(2,1fr);
- gap:12px;
+
+.divider{
+ height:1px;
+ background:linear-gradient(90deg,transparent,var(--gold),transparent);
  margin:25px 0;
 }
-.tile {
- min-height:140px;
- background:white;
+
+.panel{
+ background:linear-gradient(145deg,#281a38,#170e25);
  border:1px solid var(--line);
+ padding:22px;
+ margin:20px 0;
+ box-shadow:0 12px 35px #0003;
+}
+
+.btn{
+ display:inline-block;
+ padding:15px 24px;
+ margin:8px 4px;
+ background:linear-gradient(120deg,#e1c58d,#a77b48);
+ color:#21152c;
+ border:1px solid var(--goldlight);
+ font-size:10px;
+ letter-spacing:2px;
+ text-transform:uppercase;
+ transition:.2s;
+}
+
+.btn:hover{
+ transform:translateY(-3px);
+ box-shadow:0 5px 25px #d8b77844;
+}
+
+.btn.secondary{
+ background:transparent;
+ color:var(--gold);
+ border-color:var(--gold);
+}
+
+input[type=text]{
+ width:100%;
+ padding:16px;
+ background:#120b20;
+ border:1px solid var(--line);
+ color:white;
+ text-align:center;
+ outline:none;
+ margin:12px 0;
+}
+
+input:focus{border-color:var(--gold)}
+
+.feedback{
+ min-height:25px;
+ font-size:12px;
+ color:var(--gold);
+ margin-top:10px;
+}
+
+.ornament{
+ color:var(--gold);
+ font-size:27px;
+ letter-spacing:12px;
+ margin:20px;
+}
+
+/* INTRODUCTION */
+
+.intro-world{
+ min-height:70vh;
  display:flex;
  flex-direction:column;
  align-items:center;
  justify-content:center;
- gap:12px;
- color:var(--ink);
-}
-.tile strong {
- font-family:'Cormorant Garamond',serif;
- font-size:23px;
- font-weight:400;
-}
-.tile small {font-size:10px;color:var(--muted)}
-.symbol {font-size:29px;color:#a89cbe}
-.gallery {
- display:grid;
- grid-template-columns:repeat(2,1fr);
- gap:12px;
-}
-.photo {
- min-height:150px;
- background:#eeebf5;
- display:flex;
- flex-direction:column;
- align-items:center;
- justify-content:center;
+ position:relative;
  overflow:hidden;
+ text-align:center;
 }
-.photo img {width:100%;height:180px;object-fit:cover}
-.photo input {max-width:100%}
-.letter {line-height:2.1;text-align:left;color:#716b82}
-footer {text-align:center;padding:35px;font-size:10px}
-@media(max-width:500px) {
- h1 {font-size:70px}
- h2 {font-size:43px}
- main {padding:30px 15px}
+
+.moon{
+ width:145px;
+ height:145px;
+ border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#fff5dc,#d5b477 30%,#735187 70%,#29163c);
+ box-shadow:0 0 50px #c29bdf77,0 0 120px #9561b344;
+ animation:float 5s infinite ease-in-out;
+}
+
+@keyframes float{
+ 50%{transform:translateY(-13px)}
+}
+
+.star{
+ position:absolute;
+ color:var(--goldlight);
+ animation:twinkle 2s infinite alternate;
+}
+
+@keyframes twinkle{
+ from{opacity:.2;transform:scale(.8)}
+ to{opacity:1;transform:scale(1.2)}
+}
+
+/* MONDE */
+
+.world{
+ width:100%;
+ min-height:610px;
+ position:relative;
+ overflow:hidden;
+ border:1px solid #725584;
+ border-radius:8px;
+ background:#30253c;
+ box-shadow:0 15px 70px #0008;
+}
+
+.sky{
+ position:absolute;
+ inset:0 0 auto;
+ height:35%;
+ background:
+ radial-gradient(ellipse at 50% 100%,#654a78,transparent 65%),
+ linear-gradient(#100a20,#30203f);
+}
+
+.sky:after{
+ content:"✦       ·      ✧         ·       ✦";
+ position:absolute;
+ top:30%;
+ width:100%;
+ text-align:center;
+ color:var(--goldlight);
+ letter-spacing:20px;
+}
+
+.ground{
+ position:absolute;
+ top:34%;
+ bottom:0;
+ width:100%;
+ background:linear-gradient(#54455e,#393044 65%,#241c30);
+}
+
+.world-title{
+ position:absolute;
+ z-index:8;
+ top:12px;
+ width:100%;
+ text-align:center;
+ pointer-events:none;
+}
+
+.world-title h2{
+ font-size:18px;
+ color:var(--goldlight);
+ margin-bottom:5px;
+}
+
+.world-title p{
+ font-size:9px;
+ letter-spacing:2px;
+}
+
+/* BATIMENT DE LA GARE */
+
+.station{
+ position:absolute;
+ z-index:2;
+ top:22%;
+ left:8%;
+ width:84%;
+ height:19%;
+ background:linear-gradient(#d0b496,#9b806f);
+ border:3px solid #ddc6a5;
+ border-bottom:8px solid #554052;
+ box-shadow:0 12px 25px #0008;
+}
+
+.station-roof{
+ position:absolute;
+ top:-22px;
+ left:-3%;
+ width:106%;
+ height:25px;
+ background:linear-gradient(#e7cda6,#92766f);
+ clip-path:polygon(5% 0,95% 0,100% 100%,0 100%);
+}
+
+.station-name{
+ text-align:center;
+ color:#38283b;
+ font-family:'Cinzel',serif;
+ font-size:clamp(10px,2.4vw,17px);
+ letter-spacing:3px;
+ padding-top:12px;
+}
+
+.station-window{
+ position:absolute;
+ bottom:7px;
+ left:8%;
+ width:17%;
+ height:43%;
+ background:#31253e;
+ border:3px solid #e4cda7;
+}
+
+.station-window:nth-child(3){left:41%}
+.station-window:nth-child(4){left:74%}
+
+/* PASSERELLE DERRIERE LE BANC */
+
+.bridge{
+ position:absolute;
+ z-index:3;
+ top:43%;
+ left:7%;
+ width:86%;
+ height:15%;
+ border-top:7px solid #b6a4ad;
+ border-bottom:5px solid #9a8798;
+ background:linear-gradient(90deg,#51435d,#827086,#51435d);
+ box-shadow:0 8px 15px #0007;
+}
+
+.bridge:before{
+ content:"";
+ position:absolute;
+ left:0;
+ right:0;
+ top:-28px;
+ height:22px;
+ border-top:3px solid #d4c0cb;
+ border-left:3px solid #d4c0cb;
+ border-right:3px solid #d4c0cb;
+ background:repeating-linear-gradient(90deg,transparent 0 24px,#d4c0cb 25px 27px);
+}
+
+.bridge-support{
+ position:absolute;
+ top:57%;
+ height:12%;
+ width:7px;
+ background:#9a8798;
+ z-index:2;
+}
+
+.bridge-support.left{left:18%}
+.bridge-support.right{right:18%}
+
+/* PARVIS */
+
+.square{
+ position:absolute;
+ top:58%;
+ left:0;
+ width:100%;
+ height:30%;
+ background:
+ repeating-linear-gradient(90deg,#ffffff06 0 1px,transparent 1px 55px),
+ repeating-linear-gradient(0deg,#ffffff06 0 1px,transparent 1px 55px),
+ #40364b;
+}
+
+/* BANC AU PREMIER PLAN */
+
+.bench{
+ position:absolute;
+ z-index:6;
+ top:70%;
+ left:50%;
+ transform:translateX(-50%);
+ width:140px;
+ height:47px;
+ border-radius:3px;
+ background:#a87952;
+ border-top:8px solid #d5a873;
+ box-shadow:0 9px 10px #0008;
+}
+
+.bench:before,.bench:after{
+ content:"";
+ position:absolute;
+ top:22px;
+ height:23px;
+ width:7px;
+ background:#6b493d;
+}
+
+.bench:before{left:20px}
+.bench:after{right:20px}
+
+.bench-label{
+ position:absolute;
+ z-index:7;
+ top:79%;
+ left:0;
+ width:100%;
+ text-align:center;
+ color:#f1d8a4;
+ font-size:10px;
+ letter-spacing:3px;
+}
+
+/* POINTS INTERACTIFS */
+
+.hotspot{
+ position:absolute;
+ z-index:9;
+ border:1px solid var(--gold);
+ background:#21152bdf;
+ color:var(--goldlight);
+ padding:10px;
+ font-size:10px;
+ letter-spacing:1px;
+ box-shadow:0 0 18px #d8b77833;
+}
+
+.hotspot:hover{
+ background:#614477;
+}
+
+.station-point{top:29%;left:40%}
+.bridge-point{top:47%;right:5%}
+.bench-point{top:68%;left:50%;transform:translateX(-50%)}
+.parvis-point{top:87%;right:5%}
+
+.world-info{
+ background:#21152d;
+ border:1px solid var(--line);
+ padding:18px;
+ margin-top:15px;
+ min-height:100px;
+}
+
+.map-legend{
+ display:flex;
+ justify-content:center;
+ flex-wrap:wrap;
+ gap:15px;
+ margin:15px;
+}
+
+.map-legend span{
+ font-size:10px;
+ color:var(--muted);
+}
+
+/* INVENTAIRE */
+
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;
+ margin:20px 0;
+}
+
+.location{
+ background:linear-gradient(145deg,#281a38,#181020);
+ border:1px solid var(--line);
+ color:white;
+ padding:22px 10px;
+ min-height:135px;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ align-items:center;
+ gap:10px;
+}
+
+.location:hover{border-color:var(--gold)}
+.location.locked{opacity:.4}
+.location .symbol{font-size:30px;color:var(--gold)}
+.location strong{font-family:'Cinzel',serif;font-size:12px;font-weight:400}
+.location small{font-size:10px;color:var(--muted)}
+
+.fragment{
+ width:48px;
+ height:48px;
+ display:inline-flex;
+ justify-content:center;
+ align-items:center;
+ border:1px solid var(--gold);
+ color:var(--gold);
+ font-family:'Cinzel',serif;
+}
+
+/* ARCHIVES */
+
+.gallery{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;
+}
+
+.photo{
+ background:#20162b;
+ border:1px solid var(--line);
+ min-height:160px;
+ padding:12px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:10px;
+}
+
+.photo img{
+ width:100%;
+ max-height:190px;
+ object-fit:cover;
+}
+
+.photo input{
+ width:100%;
+ font-size:10px;
+ color:var(--muted);
+}
+
+.letter{
+ font-family:'Cormorant Garamond',serif;
+ font-size:21px;
+ line-height:2;
+ color:#e3d6c6;
+ text-align:left;
+ background:linear-gradient(145deg,#24182d,#181020);
+ border:1px solid #70553d;
+ padding:25px;
+}
+
+.progress{
+ height:4px;
+ background:#382b43;
+ margin:18px 0;
+}
+
+.progress span{
+ height:100%;
+ display:block;
+ background:var(--gold);
+ width:0;
+ transition:.5s;
+}
+
+footer{
+ text-align:center;
+ padding:30px;
+ color:#786783;
+ font-size:10px;
+ letter-spacing:3px;
+}
+
+@media(max-width:500px){
+ #game{padding:20px 12px 60px}
+ .world{min-height:570px}
+ .station{top:25%;height:17%}
+ .bridge{top:45%;height:14%}
+ .square{top:59%}
+ .bench{top:71%;width:115px}
+ .bench-label{top:81%}
+ .hotspot{font-size:9px;padding:8px}
+ .panel{padding:17px}
 }
 </style>
 </head>
+
 <body>
 
 <header>
- <span>LORETTE</span>
- <span>28 · 07 · 2025</span>
+ <div class="logo">LORETTE · WORLD</div>
+ <div class="status" id="status">MISSION EN ATTENTE</div>
 </header>
 
-<main>
+<main id="game">
 
-<section class="screen active center" id="home">
- <div class="eyebrow">Un monde qui n'attendait que toi</div>
- <div class="art"><div class="moon"></div></div>
- <h1>Lorette</h1>
- <p>Il existe des endroits que l'on ne trouve sur aucune carte.</p>
- <p>Celui-ci a été créé pour toi.</p>
- <button class="primary" onclick="show('intro')">ENTRER DANS NOTRE MONDE</button>
-</section>
+<!-- FIN DE LA PARTIE 1 -->
+<!-- NE PAS AJOUTER BODY OU HTML ICI -->
 
-<section class="screen center" id="intro">
- <div class="eyebrow">Le commencement</div>
- <h2>Tout commence<br>quelque part.</h2>
- <p>Un commentaire laissé sous une vidéo. Une personne qui le remarque. Un message envoyé sans savoir ce qu'il allait provoquer.</p>
- <div class="memory">Ce monde contient des morceaux de notre histoire. Pour avancer, tu devras retrouver certains de ses secrets.</div>
- <button class="primary" onclick="show('puzzle1')">COMMENCER</button>
-</section>
+<!-- INTRODUCTION -->
 
-<section class="screen center" id="puzzle1">
- <div class="eyebrow">Énigme 01</div>
- <h2>Huit chiffres.</h2>
- <p>La date à laquelle deux personnes ont commencé à écrire une histoire ensemble.</p>
- <div class="card">
-  <input id="a1" type="text" maxlength="8" placeholder="JJMMAAAA">
-  <button class="primary" onclick="check('a1','28072025','map','f1')">OUVRIR</button>
-  <div class="feedback" id="f1"></div>
+<section class="screen active center" id="intro">
+ <div class="intro-world">
+  <span class="star" style="top:15%;left:15%">✧</span>
+  <span class="star" style="top:25%;right:15%">✦</span>
+  <span class="star" style="bottom:15%;left:25%">✧</span>
+
+  <div class="moon"></div>
+
+  <div class="kicker" style="margin-top:35px">
+   DOSSIER CONFIDENTIEL · 28072025
+  </div>
+
+  <h1>LORETTE</h1>
+  <p>Un monde. Deux personnes. Une histoire.</p>
+
+  <div class="panel">
+   <p>Une mission personnelle vient de t'être confiée.</p>
+   <p>Un monde entier renferme des souvenirs, des passages secrets et des énigmes.</p>
+   <p class="gold">Mais pour découvrir la vérité, il faudra commencer quelque part...</p>
+  </div>
+
+  <button class="btn" onclick="enterWorld()">
+   COMMENCER L'AVENTURE
+  </button>
  </div>
 </section>
 
-<section class="screen center" id="map">
- <div class="eyebrow">Notre carte secrète</div>
- <h2>Les mondes de Lorette</h2>
- <p>Chaque endroit renferme une partie de notre histoire.</p>
+<!-- MONDE OUVERT -->
+
+<section class="screen" id="world">
+
+ <div class="center">
+  <div class="kicker">Carte du monde · Zone 01</div>
+  <h2>La Rochelle</h2>
+  <p>Un endroit ordinaire pour certains. Un souvenir inoubliable pour deux personnes.</p>
+ </div>
+
+ <div class="world" id="laRochelle">
+
+  <div class="sky"></div>
+
+  <div class="world-title">
+   <h2>GARE DE LA ROCHELLE</h2>
+   <p>EXPLORATION · SOUVENIR N°01</p>
+  </div>
+
+  <div class="ground"></div>
+
+  <!-- GARE -->
+  <div class="station">
+   <div class="station-roof"></div>
+   <div class="station-name">LA ROCHELLE</div>
+   <div class="station-window"></div>
+   <div class="station-window"></div>
+   <div class="station-window"></div>
+  </div>
+
+  <!-- PASSERELLE -->
+  <div class="bridge"></div>
+  <div class="bridge-support left"></div>
+  <div class="bridge-support right"></div>
+
+  <!-- PARVIS -->
+  <div class="square"></div>
+
+  <!-- BANC -->
+  <div class="bench"></div>
+  <div class="bench-label">LE BANC · VOTRE SOUVENIR</div>
+
+  <!-- ZONES INTERACTIVES -->
+  <button class="hotspot station-point"
+   onclick="explorePlace('station')">
+   GARE
+  </button>
+
+  <button class="hotspot bridge-point"
+   onclick="explorePlace('bridge')">
+   PASSERELLE
+  </button>
+
+  <button class="hotspot bench-point"
+   onclick="explorePlace('bench')">
+   EXPLORER LE BANC
+  </button>
+
+  <button class="hotspot parvis-point"
+   onclick="explorePlace('square')">
+   LE PARVIS
+  </button>
+
+ </div>
+
+ <div class="map-legend">
+  <span>✦ Lieu explorable</span>
+  <span>✧ Souvenir à découvrir</span>
+ </div>
+
+ <div class="world-info" id="worldInfo">
+  <div class="kicker">Journal d'exploration</div>
+  <p>Bienvenue dans votre monde. Explore les différents lieux pour trouver les premiers indices.</p>
+ </div>
+
+ <div class="center">
+  <button class="btn secondary" onclick="showScreen('inventory')">
+   OUVRIR MON INVENTAIRE
+  </button>
+ </div>
+
+</section>
+
+<!-- SOUVENIR DU BANC -->
+
+<section class="screen center" id="benchMemory">
+
+ <div class="kicker">Souvenir découvert · La Rochelle</div>
+ <h2>Ce banc n'est pas là par hasard.</h2>
+
+ <div class="panel">
+  <div class="ornament">✧ ♡ ✧</div>
+
+  <p>Devant la gare de La Rochelle.</p>
+  <p>Dehors, sur un banc, avec la passerelle derrière.</p>
+
+  <p>Un endroit où deux personnes qui s'étaient longtemps parlé à travers un écran ont enfin pu se retrouver.</p>
+
+  <div class="divider"></div>
+
+  <h3>Le premier vrai souvenir.</h3>
+
+  <p>Il y avait de la joie, de l'émotion et cette petite gêne de deux personnes qui se retrouvaient enfin.</p>
+
+  <p class="gold">Après tous ces kilomètres, vous étiez enfin face à face.</p>
+ </div>
+
+ <button class="btn" onclick="startFirstQuest()">
+  DÉCOUVRIR LE PREMIER INDICE
+ </button>
+
+ <button class="btn secondary" onclick="showScreen('world')">
+  RETOUR AU MONDE
+ </button>
+
+</section>
+
+<!-- PASSERELLE -->
+
+<section class="screen center" id="bridgeMemory">
+
+ <div class="kicker">Point d'observation</div>
+ <h2>La passerelle.</h2>
+
+ <div class="panel">
+  <div class="ornament">⌁ ✧ ⌁</div>
+
+  <p>Elle se trouve derrière le banc.</p>
+
+  <p>Elle passe au-dessus des voies ferrées et relie les deux côtés de la gare.</p>
+
+  <p>Dans cette aventure, elle représente tous les kilomètres que vous avez traversés avant de pouvoir vous retrouver.</p>
+ </div>
+
+ <button class="btn secondary" onclick="showScreen('world')">
+  RETOURNER AU MONDE
+ </button>
+
+</section>
+
+<!-- GARE -->
+
+<section class="screen center" id="stationMemory">
+
+ <div class="kicker">Point d'observation</div>
+ <h2>La gare.</h2>
+
+ <div class="panel">
+  <div class="ornament">✧ ✧ ✧</div>
+
+  <p>Une gare est un endroit où des personnes arrivent et repartent.</p>
+
+  <p>Mais pour vous, elle représente surtout une arrivée que tu attendais depuis longtemps.</p>
+
+  <p class="gold">Cette fois-là, tu n'étais plus derrière un écran.</p>
+ </div>
+
+ <button class="btn secondary" onclick="showScreen('world')">
+  RETOURNER AU MONDE
+ </button>
+
+</section>
+
+<!-- PARVIS -->
+
+<section class="screen center" id="squareMemory">
+
+ <div class="kicker">Zone d'exploration</div>
+ <h2>Le parvis.</h2>
+
+ <div class="panel">
+  <p>Regarde autour de toi.</p>
+
+  <p>C'est ici que les trajets se terminent et que les retrouvailles commencent.</p>
+
+  <p>Un indice semble attendre près du banc...</p>
+ </div>
+
+ <button class="btn secondary" onclick="showScreen('world')">
+  RETOURNER AU MONDE
+ </button>
+
+</section>
+
+<!-- PREMIERE MISSION -->
+
+<section class="screen center" id="firstQuest">
+
+ <div class="kicker">Mission personnelle · 01</div>
+ <h2>Retrouver l'origine.</h2>
+
+ <p>Un commentaire a été laissé sous une vidéo. Une personne l'a remarqué et a envoyé un message.</p>
+
+ <div class="panel">
+  <div class="ornament">✧</div>
+
+  <p class="gold">Sur quelle plateforme tout a commencé ?</p>
+
+  <input id="firstAnswer"
+   type="text"
+   placeholder="La réponse..."
+   autocomplete="off">
+
+  <button class="btn" onclick="validateFirstQuest()">
+   VALIDER L'INDICE
+  </button>
+
+  <div class="feedback" id="firstFeedback"></div>
+ </div>
+
+</section>
+
+<!-- FONCTIONS COMMUNES -->
+
+<script>
+function showScreen(id){
+ document.querySelectorAll('.screen').forEach(function(screen){
+  screen.classList.remove('active');
+ });
+
+ const target=document.getElementById(id);
+
+ if(target){
+  target.classList.add('active');
+ }
+
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function enterWorld(){
+ showScreen('world');
+ document.getElementById('status').textContent=
+  'EXPLORATION EN COURS';
+}
+
+function explorePlace(place){
+
+ const destinations={
+  station:'stationMemory',
+  bridge:'bridgeMemory',
+  bench:'benchMemory',
+  square:'squareMemory'
+ };
+
+ if(destinations[place]){
+  showScreen(destinations[place]);
+ }
+}
+
+function startFirstQuest(){
+ showScreen('firstQuest');
+}
+
+function validateFirstQuest(){
+
+ const answer=document.getElementById('firstAnswer')
+ .value.trim().toLowerCase();
+
+ const feedback=document.getElementById('firstFeedback');
+
+ if(answer==='tiktok'){
+
+  feedback.textContent=
+   'INDICE VALIDÉ · PREMIÈRE PORTE DÉVERROUILLÉE';
+
+  if(typeof collect==='function'){
+   collect('signal');
+  }
+
+  setTimeout(function(){
+   showScreen('distanceQuest');
+  },1200);
+
+ }else{
+
+  feedback.textContent=
+   'Mauvaise réponse. Souviens-toi du début de votre histoire.';
+
+ }
+}
+</script>
+
+<!-- FIN DE LA PARTIE 2 -->
+
+<!-- INVENTAIRE -->
+
+<section class="screen center" id="inventory">
+ <div class="kicker">Objets retrouvés</div>
+ <h2>Ton inventaire.</h2>
+ <p>Chaque fragment retrouvé permet de reconstituer votre histoire.</p>
+
  <div class="grid">
-  <button class="tile" onclick="show('first')"><span class="symbol">✧</span><strong>Le premier message</strong><small>Notre commencement</small></button>
-  <button class="tile" onclick="show('distance')"><span class="symbol">☾</span><strong>La distance</strong><small>Deux cœurs</small></button>
-  <button class="tile" onclick="show('reunion')"><span class="symbol">⌂</span><strong>Les retrouvailles</strong><small>La Rochelle</small></button>
-  <button class="tile" onclick="show('garden')"><span class="symbol">❀</span><strong>Le jardin secret</strong><small>Les petites choses</small></button>
-  <button class="tile" onclick="show('gallery')"><span class="symbol">♡</span><strong>Nos souvenirs</strong><small>La galerie</small></button>
-  <button class="tile" onclick="show('letters')"><span class="symbol">✉</span><strong>Les lettres</strong><small>Quelques mots</small></button>
-  <button class="tile" onclick="show('cipher')"><span class="symbol">⌘</span><strong>Le passage secret</strong><small>Une énigme</small></button>
-  <button class="tile" onclick="show('future')"><span class="symbol">∞</span><strong>Notre avenir</strong><small>La suite</small></button>
+  <div class="panel">
+   <div class="fragment" id="frag1">?</div>
+   <h3>Le signal</h3>
+   <p>Le commencement.</p>
+  </div>
+
+  <div class="panel">
+   <div class="fragment" id="frag2">?</div>
+   <h3>La distance</h3>
+   <p>Les kilomètres.</p>
+  </div>
+
+  <div class="panel">
+   <div class="fragment" id="frag3">?</div>
+   <h3>La rencontre</h3>
+   <p>Le banc.</p>
+  </div>
+
+  <div class="panel">
+   <div class="fragment" id="frag4">?</div>
+   <h3>Le secret</h3>
+   <p>La dernière porte.</p>
+  </div>
+ </div>
+
+ <div class="progress">
+  <span id="progressBar"></span>
+ </div>
+
+ <p id="progressText">0 / 4 fragments retrouvés</p>
+
+ <button class="btn secondary" onclick="showScreen('world')">
+  RETOUR AU MONDE
+ </button>
+</section>
+
+<!-- MISSION 02 -->
+
+<section class="screen center" id="distanceQuest">
+
+ <div class="kicker">Zone 02 · Les kilomètres</div>
+ <h2>La distance invisible.</h2>
+
+ <div class="panel">
+  <div class="ornament">☾ ✧ ☾</div>
+
+  <p>Des journées où vous étiez loin l'un de l'autre.</p>
+
+  <p>Des appels, des messages et des FaceTime ont remplacé les moments que vous auriez aimé partager en vrai.</p>
+
+  <p class="gold">Mais vous avez tenu bon.</p>
+ </div>
+
+ <p>ÉNIGME N°02</p>
+
+ <p>Combien de temps environ avez-vous attendu avant votre première rencontre physique ?</p>
+
+ <div class="panel">
+  <input id="distanceAnswer"
+   type="text"
+   placeholder="Écris ta réponse">
+
+  <button class="btn" onclick="validateDistance()">
+   DÉCODER
+  </button>
+
+  <div class="feedback" id="distanceFeedback"></div>
  </div>
 </section>
 
-<section class="screen center" id="first">
- <div class="eyebrow">Chapitre 01</div>
- <h2>Un simple commentaire.</h2>
- <div class="art"><div class="moon"></div></div>
- <p>Tu as laissé un commentaire sous une vidéo. Elle l'a vu et elle a décidé de t'écrire pour savoir ce qui n'allait pas.</p>
- <div class="memory">Tu ne savais pas encore que ce premier soir allait prendre autant d'importance. Tu aimais déjà lui parler. Puis tu as commencé à attendre ses messages.</div>
- <button class="primary" onclick="show('puzzle2')">CONTINUER</button>
-</section>
+<!-- MISSION 03 -->
 
-<section class="screen center" id="puzzle2">
- <div class="eyebrow">Énigme 02</div>
- <h2>Le point de départ.</h2>
- <p>Sur quelle plateforme avez-vous commencé à vous parler ?</p>
- <div class="card">
-  <input id="a2" type="text" placeholder="Ta réponse">
-  <button class="primary" onclick="check('a2','tiktok','distance','f2')">VALIDER</button>
-  <div class="feedback" id="f2"></div>
- </div>
- <section class="screen center" id="distance">
- <div class="eyebrow">Chapitre 02 · Les kilomètres</div>
- <div class="art"><div class="moon"></div></div>
- <h2>Deux endroits.<br>Une même histoire.</h2>
- <p>Pendant un an et demi, il y a eu les appels, les messages, FaceTime et cette envie de pouvoir enfin se retrouver.</p>
- <div class="memory">
-  Vous avez appris à vous aimer sans pouvoir vous voir chaque jour. Les kilomètres étaient là, mais les conversations continuaient.
- </div>
- <p>Jusqu'au jour où tu as décidé de prendre la route pour la rejoindre.</p>
- <button class="primary" onclick="show('puzzle3')">SUIVRE LES ÉTOILES</button>
-</section>
+<section class="screen center" id="memoryQuest">
 
-<section class="screen center" id="puzzle3">
- <div class="eyebrow">Énigme 03 · Le lieu</div>
- <h2>Une ville en bord d'océan.</h2>
- <p>Une gare. Un banc dehors. Une passerelle à proximité. Un endroit qui, pour les autres, est ordinaire.</p>
- <div class="card">
-  <input id="a3" type="text" placeholder="Nom de la ville">
-  <button class="primary" onclick="check('a3','larochelle','reunion','f3')">DÉVERROUILLER</button>
-  <div class="feedback" id="f3"></div>
+ <div class="kicker">Zone 03 · Les archives</div>
+ <h2>Le souvenir retrouvé.</h2>
+
+ <div class="panel">
+  <div class="ornament">✧ ♡ ✧</div>
+
+  <p>Une image apparaît dans les archives.</p>
+
+  <p>Une gare. Une passerelle. Un banc.</p>
+
+  <p>Un souvenir qui n'appartient qu'à deux personnes.</p>
+ </div>
+
+ <p>ÉNIGME N°03</p>
+ <p>Quel élément se trouvait derrière votre banc ?</p>
+
+ <div class="panel">
+
+  <button class="location" onclick="wrongMemory()">
+   Un jardin
+  </button>
+
+  <button class="location" onclick="winMemory()">
+   Une passerelle
+  </button>
+
+  <button class="location" onclick="wrongMemory()">
+   Une fontaine
+  </button>
+
+  <div class="feedback" id="memoryFeedback"></div>
+
  </div>
 </section>
 
-<section class="screen center" id="reunion">
- <div class="eyebrow">Chapitre 03 · Enfin réunis</div>
- <h2>Le banc de La Rochelle.</h2>
- <div class="art"><div class="moon"></div></div>
- <p>Après un an et demi à vous voir à travers un écran, tu as décidé de la rejoindre.</p>
- <div class="memory">
-  Devant la gare, près de la passerelle, sur ce banc. Tu étais heureux, ému. Vous étiez un peu gênés aussi. Mais cette fois, vous étiez enfin au même endroit.
+<!-- MISSION 04 : CRYPTEX -->
+
+<section class="screen center" id="crypt">
+
+ <div class="kicker">Zone 04 · Le cryptex</div>
+ <h2>Le langage secret.</h2>
+
+ <div class="panel">
+
+  <div class="ornament">⌘ ✧ ⌘</div>
+
+  <p>Un message a été retrouvé dans un ancien dossier.</p>
+
+  <h1 style="letter-spacing:10px;color:var(--gold)">
+   MPWF
+  </h1>
+
+  <p>Chaque lettre a été remplacée par la lettre suivante de l'alphabet.</p>
+
+  <p>Pour retrouver le message, recule chaque lettre d'une place.</p>
+
+  <input id="cryptAnswer"
+   type="text"
+   placeholder="Message déchiffré">
+
+  <button class="btn" onclick="validateCrypt()">
+   DÉCHIFFRER
+  </button>
+
+  <div class="feedback" id="cryptFeedback"></div>
  </div>
- <p>Il n'y avait plus de distance entre deux écrans. Il y avait simplement vous deux.</p>
- <button class="primary" onclick="show('puzzle4')">CONTINUER</button>
 </section>
 
-<section class="screen center" id="puzzle4">
- <div class="eyebrow">Énigme 04 · Le banc</div>
- <h2>Un détail du souvenir.</h2>
- <p>Quel élément se trouvait près du banc où vous vous êtes retrouvés ?</p>
- <div class="card">
-  <input id="a4" type="text" placeholder="Un mot">
-  <button class="primary" onclick="check('a4','passerelle','garden','f4')">OUVRIR LE JARDIN</button>
-  <div class="feedback" id="f4"></div>
+<!-- MISSION 05 : PORTE SECRETE -->
+
+<section class="screen center" id="secretDoor">
+
+ <div class="kicker">Zone 05 · Passage interdit</div>
+ <h2>La porte des souvenirs.</h2>
+
+ <div class="panel">
+
+  <div class="moon" style="margin:25px auto"></div>
+
+  <p>Tu as retrouvé plusieurs fragments.</p>
+
+  <p>Mais une dernière serrure protège le passage vers la salle finale.</p>
+
+  <div class="divider"></div>
+
+  <p class="gold">Le code contient deux éléments :</p>
+
+  <p>La plateforme du premier message et la ville de votre rencontre.</p>
+
+  <p>Écris les deux sans espace.</p>
+
+  <input id="doorAnswer"
+   type="text"
+   placeholder="Le code secret">
+
+  <button class="btn" onclick="validateDoor()">
+   OUVRIR LA PORTE
+  </button>
+
+  <div class="feedback" id="doorFeedback"></div>
+
  </div>
 </section>
 
-<section class="screen center" id="garden">
- <div class="eyebrow">Chapitre 04 · Le jardin secret</div>
- <h2>Les petites choses.</h2>
- <p>Il y a des choses que tu ne remarques peut-être pas chez toi, Lorette. Mais quelqu'un les voit.</p>
+<!-- SALLE SECRETE -->
+
+<section class="screen center" id="treasureRoom">
+
+ <div class="kicker">Salle secrète · Accès obtenu</div>
+ <h2>Ce que le temps ne peut pas effacer.</h2>
+
+ <p>Tu as découvert les fragments de votre histoire.</p>
+
  <div class="grid">
-  <button class="tile" onclick="flower(0)">
-   <span class="symbol">❀</span>
-   <strong>Ta présence</strong>
-   <small>Toucher la fleur</small>
+
+  <button class="location" onclick="showScreen('inventory')">
+   <span class="symbol">✧</span>
+   <strong>INVENTAIRE</strong>
+   <small>Voir les fragments</small>
   </button>
-  <button class="tile" onclick="flower(1)">
-   <span class="symbol">✿</span>
-   <strong>Ton sourire</strong>
-   <small>Toucher la fleur</small>
+
+  <button class="location" onclick="showScreen('world')">
+   <span class="symbol">☾</span>
+   <strong>LE MONDE</strong>
+   <small>Continuer l'exploration</small>
   </button>
-  <button class="tile" onclick="flower(2)">
-   <span class="symbol">❁</span>
-   <strong>Nos conversations</strong>
-   <small>Toucher la fleur</small>
+
+  <button class="location" onclick="showScreen('benchMemory')">
+   <span class="symbol">♡</span>
+   <strong>LE BANC</strong>
+   <small>Revoir le souvenir</small>
   </button>
-  <button class="tile" onclick="flower(3)">
-   <span class="symbol">❃</span>
-   <strong>Nos retrouvailles</strong>
-   <small>Toucher la fleur</small>
+
+  <button class="location" onclick="showScreen('finalArchives')">
+   <span class="symbol">∞</span>
+   <strong>LES ARCHIVES</strong>
+   <small>Découvrir la suite</small>
   </button>
+
  </div>
- <div class="memory" id="flowerText">
-  Choisis une fleur pour découvrir son secret.
- </div>
- <button class="primary" onclick="show('gallery')">DÉCOUVRIR NOS SOUVENIRS</button>
+
+ <button class="btn" onclick="showScreen('finalArchives')">
+  CONTINUER LA MISSION
+ </button>
+
 </section>
 
-<section class="screen center" id="gallery">
- <div class="eyebrow">Archives personnelles</div>
- <h2>Nos morceaux de vie.</h2>
- <p>Des images et des instants qui méritent de rester quelque part.</p>
+<!-- MOTEUR DE PROGRESSION -->
 
- <div class="gallery">
-  <div class="photo">
-   <span>✧</span>
-   <small>Notre première photo</small>
-   <label class="upload">Ajouter une photo
-    <input type="file" accept="image/*" onchange="preview(this,'pic1')">
-   </label>
-   <img id="pic1" hidden alt="Souvenir 1">
-  </div>
+<script>
+let collected={
+ signal:false,
+ distance:false,
+ meeting:false,
+ secret:false
+};
 
-  <div class="photo">
-   <span>✧</span>
-   <small>Un moment ensemble</small>
-   <label class="upload">Ajouter une photo
-    <input type="file" accept="image/*" onchange="preview(this,'pic2')">
-   </label>
-   <img id="pic2" hidden alt="Souvenir 2">
-  </div>
+function collect(name){
 
-  <div class="photo">
-   <span>✧</span>
-   <small>Un souvenir précieux</small>
-   <label class="upload">Ajouter une photo
-    <input type="file" accept="image/*" onchange="preview(this,'pic3')">
-   </label>
-   <img id="pic3" hidden alt="Souvenir 3">
-  </div>
+ if(!Object.prototype.hasOwnProperty.call(collected,name)){
+  return;
+ }
 
-  <div class="photo">
-   <span>✧</span>
-   <small>La Rochelle</small>
-   <label class="upload">Ajouter une photo
-    <input type="file" accept="image/*" onchange="preview(this,'pic4')">
-   </label>
-   <img id="pic4" hidden alt="La Rochelle">
+ collected[name]=true;
+ updateInventory();
+
+ try{
+  localStorage.setItem('loretteProgress',JSON.stringify(collected));
+ }catch(e){}
+}
+
+function updateInventory(){
+
+ const items=[
+  ['frag1',collected.signal,'✧'],
+  ['frag2',collected.distance,'☾'],
+  ['frag3',collected.meeting,'♡'],
+  ['frag4',collected.secret,'∞']
+ ];
+
+ items.forEach(function(item){
+  const element=document.getElementById(item[0]);
+  if(element){
+   element.textContent=item[1]?item[2]:'?';
+  }
+ });
+
+ const total=Object.values(collected).filter(Boolean).length;
+
+ const bar=document.getElementById('progressBar');
+ const text=document.getElementById('progressText');
+
+ if(bar)bar.style.width=(total/4*100)+'%';
+ if(text)text.textContent=total+' / 4 fragments retrouvés';
+}
+
+try{
+ const saved=JSON.parse(localStorage.getItem('loretteProgress')||'null');
+
+ if(saved && typeof saved==='object'){
+  Object.keys(collected).forEach(function(key){
+   collected[key]=saved[key]===true;
+  });
+ }
+}catch(e){}
+
+function validateDistance(){
+
+ const value=document.getElementById('distanceAnswer')
+ .value.toLowerCase().trim();
+
+ const feedback=document.getElementById('distanceFeedback');
+
+ if(value.includes('an') && value.includes('demi')){
+
+  feedback.textContent='FRAGMENT DE LA DISTANCE RÉCUPÉRÉ.';
+  collect('distance');
+
+  setTimeout(function(){
+   showScreen('memoryQuest');
+  },1100);
+
+ }else{
+
+  feedback.textContent='Ce n’est pas encore la bonne réponse.';
+
+ }
+}
+
+function winMemory(){
+
+ document.getElementById('memoryFeedback').textContent=
+ 'BONNE RÉPONSE. SOUVENIR DÉBLOQUÉ.';
+
+ collect('meeting');
+
+ setTimeout(function(){
+  showScreen('crypt');
+ },1100);
+}
+
+function wrongMemory(){
+
+ document.getElementById('memoryFeedback').textContent=
+ 'Ce n’est pas ça. Observe bien les indices.';
+}
+
+function validateCrypt(){
+
+ const value=document.getElementById('cryptAnswer')
+ .value.trim().toLowerCase();
+
+ const feedback=document.getElementById('cryptFeedback');
+
+ if(value==='love'){
+
+  feedback.textContent='MESSAGE DÉCHIFFRÉ. FRAGMENT RÉCUPÉRÉ.';
+  collect('signal');
+
+  setTimeout(function(){
+   showScreen('secretDoor');
+  },1100);
+
+ }else{
+
+  feedback.textContent='Code incorrect. Recule chaque lettre d’une place.';
+
+ }
+}
+
+function validateDoor(){
+
+ const value=document.getElementById('doorAnswer')
+ .value.toLowerCase().replace(/[^a-z]/g,'');
+
+ const feedback=document.getElementById('doorFeedback');
+
+ if(value==='tiktoklarochelle'){
+
+  feedback.textContent='PORTE OUVERTE. ACCÈS À LA SALLE SECRÈTE.';
+
+  collect('secret');
+
+  setTimeout(function(){
+   showScreen('treasureRoom');
+  },1200);
+
+ }else{
+
+  feedback.textContent='CODE REFUSÉ. Relis les deux indices.';
+
+ }
+}
+
+updateInventory();
+</script>
+
+<!-- FIN DE LA PARTIE 3 -->
+
+<!-- ARCHIVES PERSONNELLES -->
+
+<section class="screen center" id="finalArchives">
+
+ <div class="kicker">Archives personnelles · Accès privé</div>
+ <h2>Tout ce qui nous appartient.</h2>
+
+ <p>Chaque photo raconte une histoire. Chaque vidéo garde un instant vivant.</p>
+
+ <div class="panel">
+  <h3>Nos photographies</h3>
+
+  <p>Choisis les souvenirs que tu veux lui faire revivre.</p>
+
+  <div class="gallery">
+
+   <div class="photo">
+    <p>Notre premier souvenir</p>
+    <input type="file" accept="image/*"
+     onchange="loadPhoto(this,'photo1')">
+    <img id="photo1" hidden>
+   </div>
+
+   <div class="photo">
+    <p>La Rochelle</p>
+    <input type="file" accept="image/*"
+     onchange="loadPhoto(this,'photo2')">
+    <img id="photo2" hidden>
+   </div>
+
+   <div class="photo">
+    <p>Un moment ensemble</p>
+    <input type="file" accept="image/*"
+     onchange="loadPhoto(this,'photo3')">
+    <img id="photo3" hidden>
+   </div>
+
+   <div class="photo">
+    <p>Notre plus beau souvenir</p>
+    <input type="file" accept="image/*"
+     onchange="loadPhoto(this,'photo4')">
+    <img id="photo4" hidden>
+   </div>
+
   </div>
  </div>
 
- <div class="card">
-  <h3>Un souvenir en mouvement</h3>
-  <p>Choisis une vidéo de vos retrouvailles.</p>
-  <input type="file" accept="video/*" id="videoFile">
-  <video id="videoPreview" controls playsinline style="display:none;margin-top:15px"></video>
+ <div class="panel">
+
+  <h3>Nos souvenirs en mouvement</h3>
+
+  <p>Ajoute une vidéo de vos retrouvailles ou un moment que tu souhaites lui faire revivre.</p>
+
+  <input type="file" accept="video/*"
+   onchange="loadVideo(this)">
+
+  <video id="ourVideo"
+   controls
+   playsinline
+   style="display:none;width:100%;margin-top:15px">
+  </video>
+
  </div>
 
- <p>Les fichiers sont prévisualisés sur cet appareil. Ils ne sont pas encore hébergés en ligne.</p>
- <button class="primary" onclick="show('letters')">CONTINUER</button>
+ <button class="btn" onclick="showScreen('finalRoom')">
+  DÉCOUVRIR LA DERNIÈRE SALLE
+ </button>
+
+ <button class="btn secondary" onclick="showScreen('inventory')">
+  REVOIR MES FRAGMENTS
+ </button>
+
 </section>
 
-<section class="screen center" id="letters">
- <div class="eyebrow">Correspondances secrètes</div>
- <h2>Quelques mots pour toi.</h2>
+<!-- DERNIERE SALLE -->
+
+<section class="screen center" id="finalRoom">
+
+ <div class="intro-world">
+
+  <span class="star" style="top:15%;left:15%">✧</span>
+  <span class="star" style="top:25%;right:15%">✦</span>
+
+  <div class="moon"></div>
+
+  <div class="kicker" style="margin-top:30px">
+   MISSION TERMINÉE
+  </div>
+
+  <h1>LORETTE</h1>
+
+  <p>Tu es arrivée au bout du chemin.</p>
+
+ </div>
+
+ <div class="panel">
+
+  <div class="ornament">✧ ♡ ✧</div>
+
+  <h2>La dernière porte.</h2>
+
+  <p>Tu as traversé les souvenirs, retrouvé les indices et découvert les secrets de ce monde.</p>
+
+  <p>Mais il reste une chose que personne d'autre ne pouvait te transmettre.</p>
+
+  <button class="btn" onclick="showScreen('loveLetter')">
+   OUVRIR LE DERNIER MESSAGE
+  </button>
+
+ </div>
+
+</section>
+
+<!-- LETTRE FINALE -->
+
+<section class="screen center" id="loveLetter">
+
+ <div class="kicker">Transmission finale · Pour Lorette</div>
+
+ <h1>Ma Femmeee de ma Vieeee.</h1>
 
  <div class="letter">
-  <h3>À ma princesse</h3>
 
-  Je repense souvent à ce premier soir. Je ne savais pas encore tout ce qui allait arriver. Je savais simplement que j'aimais te parler.
-  <br><br>
-  Puis les jours ont passé. J'attendais tes messages. Tu avais pris une place dans mes journées sans même t'en rendre compte.
-  <br><br>
-  Et aujourd'hui, je peux enfin garder des souvenirs avec toi autrement qu'à travers un écran.
-  <br><br>
-  Tu es ma femme de ma vie, mon amour, mon cœur, mon bébé.
- </div>
-
- <button class="primary" onclick="show('cipher')">IL RESTE UN SECRET</button>
-</section>
- <section class="screen center" id="cipher">
- <div class="eyebrow">Énigme 05 · Le passage secret</div>
- <h2>Ce qui nous relie.</h2>
- <p>Un mot désigne le lieu où vous avez commencé à vous parler. Un autre désigne l'endroit près duquel vous vous êtes retrouvés.</p>
-
- <div class="card">
-  <p>Écris les deux mots ensemble, sans espace.</p>
-  <p>Indice : plateforme + élément près du banc.</p>
-  <input id="a5" type="text" placeholder="Deux mots réunis">
-  <button class="primary" onclick="check('a5','tiktokpasserelle','future','f5')">DÉCHIFFRER</button>
-  <div class="feedback" id="f5"></div>
- </div>
-</section>
-
-<section class="screen center" id="future">
- <div class="eyebrow">Chapitre 06 · Ce qu'il reste à écrire</div>
- <div class="art"><div class="moon"></div></div>
- <h2>Notre histoire continue.</h2>
- <p>Votre histoire a commencé sur TikTok. Elle a traversé des kilomètres. Elle vous a conduits jusqu'à ce banc, devant cette gare.</p>
-
- <div class="memory">
-  Il reste tellement de choses à vivre. Des endroits à découvrir, des journées ordinaires qui deviendront de beaux souvenirs, des projets, des rêves et des moments ensemble.
- </div>
-
- <button class="primary" onclick="show('final')">OUVRIR LE DERNIER MONDE</button>
-</section>
-
-<section class="screen center" id="final">
- <div class="eyebrow">Pour toi, mon amour</div>
- <h1>Lorette.</h1>
- <h2>La femme de ma vie.</h2>
-
- <div class="art"><div class="moon"></div></div>
-
- <div class="letter">
   Mon amour,
+
   <br><br>
-  Merci d'avoir vu ce commentaire.
+
+  Si tu es arrivée jusqu'ici, c'est que tu as découvert tous les secrets de ce petit monde.
+
+  <br><br>
+
+  Mais derrière chaque énigme, chaque porte et chaque souvenir, il y avait une seule chose : nous.
+
+  <br><br>
+
+  Je repense souvent à ce commentaire sous cette vidéo. À ton premier message. À ce premier soir où j'aimais déjà tellement te parler.
+
+  <br><br>
+
+  Je repense à tous ces jours où j'attendais tes messages, à nos appels, à nos FaceTime et à tous ces moments où j'aurais voulu pouvoir être près de toi.
+
+  <br><br>
+
+  Puis il y a eu ce jour où j'ai décidé de venir te retrouver.
+
+  <br><br>
+
+  La Rochelle.
+
   <br>
-  Merci d'avoir envoyé ce premier message.
+  La gare.
+
   <br>
-  Merci pour tous ces jours à parler.
+  La passerelle.
+
   <br>
-  Merci pour les kilomètres traversés.
+  Et surtout ce banc.
+
+  <br><br>
+
+  Je n'oublierai jamais ce moment où j'ai enfin pu te retrouver en vrai. Après tout ce temps, après tous ces kilomètres.
+
+  <br><br>
+
+  Tu sais, je ne pouvais pas t'offrir le cadeau le plus cher du monde. Mais je voulais te donner quelque chose qui nous ressemble, quelque chose que personne ne pourrait acheter à notre place.
+
+  <br><br>
+
+  Alors j'ai créé ce petit monde. Pour que notre histoire ait son propre endroit. Un endroit où tu pourras revenir quand tu voudras.
+
+  <br><br>
+
+  Tu es ma Femmeee de ma Vieeee, mon amour, mon cœur, ma chérie, mon bébé, ma princesse, mon ange.
+
+  <br><br>
+
+  Et même si nous ne vivons pas encore ensemble, je veux continuer à construire cette histoire avec toi.
+
+  <br><br>
+
+  Je ne veux pas seulement me rappeler notre passé. Je veux encore vivre tellement de choses avec toi.
+
+  <br><br>
+
+  Je t'aime, Lorette.
+
+  <br><br>
+
+  <span class="gold">28 juillet 2025.</span>
+
   <br>
-  Merci pour ce banc à La Rochelle.
+
+  <span class="gold">Le début de notre histoire.</span>
+
   <br><br>
-  Je ne sais pas tout ce que l'avenir nous réserve, mais je sais que je veux continuer à le découvrir avec toi.
-  <br><br>
-  Tu es ma femme de ma vie, mon cœur, mon amour, ma chérie, mon bébé, ma princesse, mon ange.
-  <br><br>
-  Je ne veux pas seulement me souvenir de notre histoire. Je veux continuer à la vivre avec toi.
-  <br><br>
-  Je t'aime.
+
+  Ton homme. ❤️
+
  </div>
 
- <p style="font-family:'Cormorant Garamond',serif;font-size:26px;color:#827795">
-  28 juillet 2025 — et la suite nous appartient.
- </p>
+ <div class="divider"></div>
 
- <button class="secondary" onclick="show('map')">RETOURNER DANS NOTRE MONDE</button>
+ <div class="ornament">∞ ♡ ∞</div>
+
+ <h2>Ce n'est pas la fin.</h2>
+
+ <p>C'est simplement le début des prochains souvenirs.</p>
+
+ <button class="btn secondary" onclick="restartGame()">
+  REVIVRE NOTRE AVENTURE
+ </button>
+
 </section>
+
+<!-- FONCTIONS DES ARCHIVES -->
+
+<script>
+function loadPhoto(input,id){
+
+ const file=input.files[0];
+
+ if(!file || !file.type.startsWith('image/'))return;
+
+ const img=document.getElementById(id);
+
+ if(img.dataset.url){
+  URL.revokeObjectURL(img.dataset.url);
+ }
+
+ const url=URL.createObjectURL(file);
+
+ img.src=url;
+ img.dataset.url=url;
+ img.hidden=false;
+}
+
+function loadVideo(input){
+
+ const file=input.files[0];
+
+ if(!file || !file.type.startsWith('video/'))return;
+
+ const video=document.getElementById('ourVideo');
+
+ if(video.dataset.url){
+  URL.revokeObjectURL(video.dataset.url);
+ }
+
+ const url=URL.createObjectURL(file);
+
+ video.src=url;
+ video.dataset.url=url;
+ video.style.display='block';
+}
+
+function restartGame(){
+
+ showScreen('intro');
+
+ document.getElementById('status').textContent=
+  'MISSION EN ATTENTE';
+
+}
+</script>
 
 </main>
 
 <footer>
- UN MONDE CRÉÉ POUR LORETTE · AVEC AMOUR
+ LORETTE · NOTRE HISTOIRE · 28.07.2025
 </footer>
-
-<script>
-function show(id){
- document.querySelectorAll('.screen').forEach(s=>{
-  s.classList.remove('active');
- });
- const destination=document.getElementById(id);
- if(destination)destination.classList.add('active');
- window.scrollTo({top:0,behavior:'smooth'});
-}
-
-function check(input,answer,next,feedbackId){
- const value=document.getElementById(input).value.trim();
- const normalize=s=>s.toLowerCase()
- .normalize('NFD')
- .replace(/[\u0300-\u036f]/g,'')
- .replace(/[\s']/g,'');
-
- const feedback=document.getElementById(feedbackId);
-
- if(normalize(value)===normalize(answer)){
-  feedback.textContent='Le passage vient de s’ouvrir…';
-  setTimeout(()=>show(next),700);
- }else{
-  feedback.textContent='Pas encore. Relis les indices de ton histoire.';
- }
-}
-
-const flowers=[
- "Ta présence : même les journées les plus ordinaires peuvent devenir importantes quand tu es là.",
- "Ton sourire : il fait partie de ces détails que je voudrais ne jamais oublier.",
- "Nos conversations : tout a commencé par un message et je ne me suis jamais lassé de te parler.",
- "Nos retrouvailles : après tout ce temps, pouvoir enfin te voir en vrai restera un souvenir précieux."
-];
-
-function flower(index){
- document.getElementById('flowerText').textContent=flowers[index];
-}
-
-function preview(input,id){
- const file=input.files[0];
- if(!file || !file.type.startsWith('image/'))return;
-
- const image=document.getElementById(id);
- image.src=URL.createObjectURL(file);
- image.hidden=false;
-}
-
-document.getElementById('videoFile').addEventListener('change',function(){
- const file=this.files[0];
-
- if(!file || !file.type.startsWith('video/'))return;
-
- const video=document.getElementById('videoPreview');
- video.src=URL.createObjectURL(file);
- video.style.display='block';
-});
-</script>
 
 </body>
 </html>
-</section>
