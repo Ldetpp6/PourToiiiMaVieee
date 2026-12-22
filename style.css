@@ -1,13 +1,23 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap');
+/* =========================================
+   LORETTE — NOTRE MONDE
+   DIRECTION ARTISTIQUE
+   Violet profond / Or / Semi-réaliste
+========================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap');
 
 :root {
-  --purple: #170e28;
-  --purple-light: #342044;
-  --gold: #d8b778;
-  --gold-light: #f2dfb7;
-  --white: #fff8ee;
+  --purple: #211532;
+  --purple-light: #39264e;
+  --purple-dark: #100b19;
+  --gold: #d7b778;
+  --gold-light: #f0d8a5;
+  --white: #f8f2e9;
+  --muted: #c1b6c8;
 }
+
+/* RESET */
 
 * {
   margin: 0;
@@ -16,294 +26,466 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-html, body {
+html,
+body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: var(--purple);
+  background: var(--purple-dark);
   color: var(--white);
   font-family: 'DM Sans', sans-serif;
+  user-select: none;
   touch-action: none;
 }
 
-#game-container {
-  position: fixed;
-  inset: 0;
-}
+/* CANVAS 3D */
 
 #game-canvas {
+  position: fixed;
+  inset: 0;
   width: 100%;
   height: 100%;
   display: block;
   outline: none;
+  z-index: 1;
+  touch-action: none;
 }
 
-#interface {
+/* OVERLAY GENERAL */
+
+#game-interface {
   position: fixed;
   inset: 0;
+  z-index: 5;
   pointer-events: none;
 }
 
-.topbar {
+/* =========================================
+   ECRAN DE CHARGEMENT
+========================================= */
+
+#loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(
+      ellipse at center,
+      #39264e 0%,
+      #211532 48%,
+      #100b19 100%
+    );
+  transition: opacity 1s ease;
+}
+
+.loading-content {
+  text-align: center;
+  animation: appear 1.5s ease;
+}
+
+.loading-symbol {
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 28px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Cinzel', serif;
+  font-size: 38px;
+  color: var(--gold-light);
+  box-shadow: 0 0 35px #d7b77825;
+}
+
+.loading-content h1 {
+  font-family: 'Cinzel', serif;
+  font-size: 27px;
+  font-weight: 500;
+  letter-spacing: 8px;
+  color: var(--gold-light);
+}
+
+.loading-content p {
+  margin-top: 12px;
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: var(--muted);
+}
+
+.loading-bar {
+  width: 130px;
+  height: 2px;
+  margin: 35px auto 0;
+  background: #ffffff20;
+  overflow: hidden;
+  position: relative;
+}
+
+.loading-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--gold);
+  animation: loading 2s infinite ease-in-out;
+}
+
+@keyframes loading {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================
+   BARRE SUPERIEURE
+========================================= */
+
+.top-interface {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  height: 65px;
-  padding: 0 22px;
+  padding: 24px 24px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.location {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  background: linear-gradient(#10091edb, transparent);
-  pointer-events: auto;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #171027a8;
+  border: 1px solid #d7b77835;
+  border-radius: 4px;
+  backdrop-filter: blur(12px);
 }
 
-.game-logo {
+.location > span {
   color: var(--gold);
-  font-family: 'Cinzel', serif;
-  font-size: 15px;
-  letter-spacing: 5px;
+  font-size: 21px;
 }
 
-.mission-status {
-  color: #e2d0b1;
+.location small {
+  display: block;
   font-size: 9px;
   letter-spacing: 3px;
+  color: var(--gold);
+  margin-bottom: 5px;
+}
+
+.location h2 {
+  font-family: 'Cinzel', serif;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--white);
 }
 
 #menu-button {
-  background: transparent;
-  color: var(--gold);
-  border: 1px solid #d8b77877;
-  width: 40px;
-  height: 40px;
+  pointer-events: auto;
+  width: 45px;
+  height: 45px;
+  border: 1px solid #d7b77860;
+  background: #171027c9;
+  color: var(--gold-light);
   font-size: 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
 }
 
-#location-name {
+/* =========================================
+   OBJECTIF DE MISSION
+========================================= */
+
+#mission-panel {
   position: absolute;
-  top: 90px;
-  left: 25px;
-  text-shadow: 0 2px 10px #000;
+  top: 105px;
+  left: 24px;
+  padding: 12px 16px;
+  background: #17102785;
+  border-left: 2px solid var(--gold);
+  backdrop-filter: blur(8px);
+  min-width: 190px;
 }
 
-#location-name span {
-  color: var(--gold);
+#mission-panel small {
   font-size: 9px;
-  letter-spacing: 3px;
+  letter-spacing: 2px;
+  color: var(--gold);
 }
 
-#location-name h2 {
-  margin-top: 7px;
-  font-family: 'Cinzel', serif;
-  font-size: 19px;
-  font-weight: 400;
+#mission-status {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--white);
 }
+
+/* =========================================
+   MESSAGE INTERACTION
+========================================= */
 
 #interaction-message {
   position: absolute;
-  bottom: 155px;
   left: 50%;
-  transform: translateX(-50%);
-  background: #160e25d9;
-  border: 1px solid #d8b77877;
-  padding: 12px 18px;
-  color: var(--gold-light);
-  font-size: 11px;
-  text-align: center;
-  width: max-content;
+  bottom: 125px;
+  transform: translateX(-50%) translateY(10px);
+  min-width: 240px;
   max-width: 85%;
+  padding: 14px 20px;
+  background: #171027e8;
+  border: 1px solid #d7b77875;
+  border-radius: 3px;
+  color: var(--gold-light);
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.6;
   opacity: 0;
-  transition: opacity .3s;
+  transition: 0.3s ease;
+  backdrop-filter: blur(12px);
 }
 
 #interaction-message.visible {
   opacity: 1;
+  transform: translateX(-50%) translateY(0);
 }
+
+/* =========================================
+   COMMANDES MOBILES
+========================================= */
 
 #mobile-controls {
   position: absolute;
-  inset: auto 0 25px;
-  height: 115px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 28px;
+  inset: 0;
   pointer-events: none;
 }
 
-#joystick-area {
-  width: 110px;
-  height: 110px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: auto;
-}
-
 #joystick-base {
-  width: 100px;
-  height: 100px;
+  position: absolute;
+  bottom: 35px;
+  left: 30px;
+  width: 116px;
+  height: 116px;
   border-radius: 50%;
-  background: #ffffff13;
-  border: 2px solid #d8b77877;
+  background: #17102775;
+  border: 1px solid #d7b77865;
+  backdrop-filter: blur(8px);
+  pointer-events: auto;
+  touch-action: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  backdrop-filter: blur(5px);
 }
 
 #joystick-knob {
-  width: 43px;
-  height: 43px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  background: linear-gradient(145deg, #eddaa9, #9b7442);
-  box-shadow: 0 3px 20px #0008;
-  transform: translate(0,0);
+  background: linear-gradient(
+    145deg,
+    #d7b778,
+    #977447
+  );
+  border: 2px solid #f0d8a5;
+  box-shadow: 0 0 20px #d7b77830;
+  transition: background 0.15s ease;
+  pointer-events: none;
 }
 
-#action-controls {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 7px;
-  pointer-events: auto;
+#look-help {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #17102770;
+  border: none;
+  color: #ffffff90;
+  font-size: 9px;
+  letter-spacing: 2px;
+  padding: 8px;
 }
 
-#action-controls button {
-  width: 62px;
-  height: 62px;
+#interact-button {
+  position: absolute;
+  bottom: 52px;
+  right: 30px;
+  width: 76px;
+  height: 76px;
   border-radius: 50%;
-  border: 2px solid var(--gold);
-  background: #281a39e8;
+  border: 1px solid var(--gold);
+  background: #211532db;
   color: var(--gold-light);
   font-family: 'Cinzel', serif;
-  font-size: 23px;
-  box-shadow: 0 0 25px #d8b77833;
+  font-size: 10px;
+  letter-spacing: 1px;
+  pointer-events: auto;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 25px #d7b77820;
+  cursor: pointer;
 }
 
-#action-controls span {
-  font-size: 8px;
-  letter-spacing: 2px;
-  color: var(--gold-light);
+#interact-button:active {
+  background: #59446b;
+  transform: scale(0.94);
 }
+
+/* =========================================
+   MENU PAUSE
+========================================= */
 
 #game-menu {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  background: #090610ed;
+  z-index: 50;
+  background: #100b19eF;
   display: flex;
-  justify-content: center;
   align-items: center;
-  pointer-events: auto;
-  backdrop-filter: blur(12px);
+  justify-content: center;
+  backdrop-filter: blur(15px);
+  transition: opacity 0.3s ease;
 }
 
 #game-menu.hidden {
   display: none;
 }
 
-.menu-panel {
-  width: 85%;
-  max-width: 380px;
-  padding: 40px 25px;
+.menu-content {
+  width: min(390px, 85%);
+  padding: 45px 28px;
   text-align: center;
-  border: 1px solid #d8b77888;
-  background: #1b1129;
+  border: 1px solid #d7b77850;
+  background: linear-gradient(
+    145deg,
+    #30203e,
+    #171027
+  );
+  box-shadow: 0 20px 70px #00000050;
 }
 
-.menu-panel h2 {
-  margin: 25px 0;
-  font-family: 'Cinzel', serif;
-  font-weight: 400;
-}
-
-.menu-panel button {
-  display: block;
-  width: 100%;
-  padding: 15px;
-  margin-top: 12px;
-  background: #d8b778;
-  border: none;
-  color: #21152c;
-  letter-spacing: 2px;
-  font-size: 10px;
-}
-
-.menu-panel p {
-  margin-top: 30px;
-  font-size: 9px;
-  letter-spacing: 3px;
-  color: var(--gold);
-}
-
-#loading-screen {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle, #352043, #10091e 70%);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 22px;
-  pointer-events: auto;
-  transition: opacity .8s;
-}
-
-#loading-screen h1 {
-  font-family: 'Cinzel', serif;
-  letter-spacing: 8px;
-  color: var(--gold-light);
-  font-size: 30px;
-}
-
-#loading-screen p {
+.menu-subtitle {
   color: var(--gold);
   font-size: 9px;
   letter-spacing: 4px;
 }
 
-.loading-moon {
-  width: 90px;
-  height: 90px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #fff3d4, #c59b63 60%, #664578);
-  box-shadow: 0 0 70px #c59b6388;
+.menu-content h1 {
+  font-family: 'Cinzel', serif;
+  font-size: 35px;
+  font-weight: 400;
+  color: var(--gold-light);
+  margin: 20px 0 35px;
 }
 
-.loading-bar {
-  width: 160px;
-  height: 2px;
-  background: #ffffff22;
-  overflow: hidden;
-}
-
-.loading-bar span {
+.menu-content button {
   display: block;
-  height: 100%;
   width: 100%;
+  padding: 15px;
+  margin-top: 12px;
+  border: 1px solid #d7b77870;
+  background: transparent;
+  color: var(--white);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.menu-content button:first-of-type {
   background: var(--gold);
-  animation: load 2s ease-in-out infinite;
-  transform-origin: left;
+  color: var(--purple-dark);
 }
 
-@keyframes load {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
+.menu-content button:active {
+  transform: scale(0.98);
 }
 
-@media (min-width: 800px) {
-  #mobile-controls {
-    padding: 0 60px;
+.menu-footer {
+  margin-top: 35px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.8;
+}
+
+/* =========================================
+   ADAPTATION TELEPHONE
+========================================= */
+
+@media (max-width: 600px) {
+
+  .top-interface {
+    padding: 16px;
   }
 
-  #joystick-area {
-    width: 125px;
-    height: 125px;
+  .location {
+    padding: 10px 12px;
+  }
+
+  .location h2 {
+    font-size: 12px;
+  }
+
+  #mission-panel {
+    top: 82px;
+    left: 16px;
+    min-width: 170px;
+    padding: 10px 12px;
   }
 
   #joystick-base {
-    width: 115px;
-    height: 115px;
+    width: 105px;
+    height: 105px;
+    left: 20px;
+    bottom: 28px;
   }
+
+  #interact-button {
+    width: 68px;
+    height: 68px;
+    right: 20px;
+    bottom: 42px;
+  }
+
+  #interaction-message {
+    bottom: 135px;
+    font-size: 11px;
+  }
+
 }
+
+/* =========================================
+   ECRANS LARGES
+========================================= */
+
+@media (min-width: 900px) {
+
+  #joystick-base,
+  #interact-button,
+  #look-help {
+    opacity: 0.55;
+  }
+
+  #joystick-base:hover,
+  #interact-button:hover {
+    opacity: 1;
+  }
+
+}
+
