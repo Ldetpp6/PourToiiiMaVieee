@@ -1,24 +1,37 @@
 
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /* =========================================
    LORETTE — NOTRE MONDE
-   MOTEUR 3D PRINCIPAL
+   MOTEUR 3D — FIRST PERSON
 ========================================= */
 
+// SCENE
+
 const canvas = document.getElementById('game-canvas');
-const loading = document.getElementById('loading-screen');
 
 const scene = new THREE.Scene();
+
 scene.background = new THREE.Color('#171027');
-scene.fog = new THREE.FogExp2('#171027', 0.009);
+
+scene.fog = new THREE.FogExp2(
+  '#21182e',
+  0.008
+);
+
+// CAMERA PREMIERE PERSONNE
 
 const camera = new THREE.PerspectiveCamera(
-  65,
+  75,
   window.innerWidth / window.innerHeight,
   0.1,
-  300
+  500
 );
+
+camera.position.set(0, 1.7, 12);
+
+// RENDERER
 
 const renderer = new THREE.WebGLRenderer({
   canvas,
@@ -26,645 +39,1096 @@ const renderer = new THREE.WebGLRenderer({
   powerPreference: 'high-performance'
 });
 
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.7));
+renderer.setSize(
+  window.innerWidth,
+  window.innerHeight
+);
+
+renderer.setPixelRatio(
+  Math.min(window.devicePixelRatio, 1.5)
+);
+
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
 
-/* =========================================
-   MATERIAUX
-========================================= */
+// OUTILS
 
-const material = (color, roughness = 0.8, metalness = 0) =>
-  new THREE.MeshStandardMaterial({
-    color,
-    roughness,
-    metalness
-  });
+const clock = new THREE.Clock();
 
-const mats = {
-  ground: material('#393044'),
-  stone: material('#8d7b79'),
-  stoneDark: material('#504454'),
-  gold: material('#d8b778', 0.35, 0.65),
-  wood: material('#916444'),
-  woodLight: material('#bd9366'),
+const loader = new GLTFLoader();
 
-  glass: new THREE.MeshStandardMaterial({
-    color: '#b3a4ca',
-    roughness: 0.2,
-    metalness: 0.3,
-    emissive: '#5d416e',
-    emissiveIntensity: 0.35
+const world = new THREE.Group();
+scene.add(world);
+
+const objects = [];
+const interactables = [];
+
+// =========================================
+// TEXTURES PROCEDURALES
+// =========================================
+
+function createTexture(base, detail, type = 'stone') {
+
+  const size = 512;
+
+  const textureCanvas = document.createElement('canvas');
+
+  textureCanvas.width = size;
+  textureCanvas.height = size;
+
+  const ctx = textureCanvas.getContext('2d');
+
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, size, size);
+
+  if (type === 'stone') {
+
+    for (let i = 0; i < 18000; i++) {
+
+      const x = Math.random() * size;
+      const y = Math.random() * size;
+
+      const alpha = Math.random() * 0.13;
+
+      ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+
+      ctx.fillRect(x, y, 2, 2);
+
+    }
+
+    // Joints de pierre
+    ctx.strokeStyle = detail;
+    ctx.globalAlpha = 0.4;
+    ctx.lineWidth = 3;
+
+    for (let y = 0; y < size; y += 128) {
+
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(size, y);
+      ctx.stroke();
+
+    }
+
+    for (let x = 0; x < size; x += 128) {
+
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, size);
+      ctx.stroke();
+
+    }
+
+  }
+
+  if (type === 'wood') {
+
+    ctx.strokeStyle = detail;
+    ctx.globalAlpha = 0.45;
+    ctx.lineWidth = 3;
+
+    for (let i = 0; i < 45; i++) {
+
+      const y = Math.random() * size;
+
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+
+      ctx.bezierCurveTo(
+        130, y + 15,
+        330, y - 12,
+        size, y + 5
+      );
+
+      ctx.stroke();
+
+    }
+
+  }
+
+  if (type === 'wall') {
+
+    for (let i = 0; i < 10000; i++) {
+
+      ctx.fillStyle = Math.random() > 0.5
+        ? 'rgba(255,255,255,0.025)'
+        : 'rgba(0,0,0,0.035)';
+
+      ctx.fillRect(
+        Math.random() * size,
+        Math.random() * size,
+        3,
+        3
+      );
+
+    }
+
+  }
+
+  ctx.globalAlpha = 1;
+
+  const texture = new THREE.CanvasTexture(textureCanvas);
+
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+
+  texture.colorSpace = THREE.SRGBColorSpace;
+
+  texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
+  return texture;
+
+}
+
+// =========================================
+// MATERIAUX DU MONDE
+// =========================================
+
+const stoneTexture = createTexture(
+  '#777078',
+  '#302b36',
+  'stone'
+);
+
+const wallTexture = createTexture(
+  '#827384',
+  '#49394e',
+  'wall'
+);
+
+const woodTexture = createTexture(
+  '#79543c',
+  '#39251d',
+  'wood'
+);
+
+const materials = {
+
+  ground: new THREE.MeshStandardMaterial({
+    map: stoneTexture,
+    roughness: 0.95
   }),
 
-  roof: material('#47344e'),
-  black: material('#211b2a')
+  wall: new THREE.MeshStandardMaterial({
+    map: wallTexture,
+    roughness: 0.92
+  }),
+
+  wood: new THREE.MeshStandardMaterial({
+    map: woodTexture,
+    roughness: 0.8
+  }),
+
+  darkWood: new THREE.MeshStandardMaterial({
+    color: '#49302a',
+    roughness: 0.85
+  }),
+
+  gold: new THREE.MeshStandardMaterial({
+    color: '#d8b778',
+    metalness: 0.65,
+    roughness: 0.32
+  }),
+
+  glass: new THREE.MeshPhysicalMaterial({
+    color: '#b7a4d5',
+    metalness: 0.15,
+    roughness: 0.15,
+    transparent: true,
+    opacity: 0.55
+  }),
+
+  purple: new THREE.MeshStandardMaterial({
+    color: '#493458',
+    roughness: 0.8
+  }),
+
+  black: new THREE.MeshStandardMaterial({
+    color: '#17121e',
+    roughness: 0.9
+  })
+
 };
 
-/* =========================================
-   OUTILS DE CONSTRUCTION 3D
-========================================= */
+// =========================================
+// OUTILS DE CONSTRUCTION
+// =========================================
 
-function box(parent, x, y, z, w, h, d, mat) {
+function createBox(
+  parent,
+  x, y, z,
+  width, height, depth,
+  mat,
+  collision = true
+) {
+
   const mesh = new THREE.Mesh(
-    new THREE.BoxGeometry(w, h, d),
+    new THREE.BoxGeometry(width, height, depth),
     mat
   );
 
   mesh.position.set(x, y, z);
+
   mesh.castShadow = true;
   mesh.receiveShadow = true;
 
   parent.add(mesh);
 
+  if (collision) {
+
+    objects.push(mesh);
+
+  }
+
   return mesh;
+
 }
 
-function cylinder(parent, x, y, z, radiusTop, radiusBottom, height, mat) {
+function createCylinder(
+  parent,
+  x, y, z,
+  radiusTop,
+  radiusBottom,
+  height,
+  mat
+) {
+
   const mesh = new THREE.Mesh(
     new THREE.CylinderGeometry(
       radiusTop,
       radiusBottom,
       height,
-      12
+      24
     ),
     mat
   );
 
   mesh.position.set(x, y, z);
+
   mesh.castShadow = true;
+  mesh.receiveShadow = true;
 
   parent.add(mesh);
 
+  objects.push(mesh);
+
   return mesh;
+
 }
 
-function sphere(parent, x, y, z, radius, mat) {
+function createSphere(
+  parent,
+  x, y, z,
+  radius,
+  mat
+) {
+
   const mesh = new THREE.Mesh(
-    new THREE.SphereGeometry(radius, 16, 12),
+    new THREE.SphereGeometry(radius, 24, 16),
     mat
   );
 
   mesh.position.set(x, y, z);
+
   mesh.castShadow = true;
 
   parent.add(mesh);
 
   return mesh;
+
 }
 
-/* =========================================
-   ECLAIRAGE DU MONDE
-========================================= */
+// =========================================
+// ECLAIRAGE CINEMATOGRAPHIQUE
+// =========================================
 
-scene.add(
-  new THREE.HemisphereLight(
-    '#c6b5eb',
-    '#30243a',
-    1.8
-  )
+const ambient = new THREE.HemisphereLight(
+  '#d8c6f5',
+  '#292032',
+  1.5
 );
 
-const moonLight = new THREE.DirectionalLight(
-  '#e2d4ff',
-  2.2
+scene.add(ambient);
+
+const moon = new THREE.DirectionalLight(
+  '#c6b5ec',
+  2
 );
 
-moonLight.position.set(-25, 35, 15);
-moonLight.castShadow = true;
+moon.position.set(-35, 45, 20);
 
-moonLight.shadow.mapSize.set(1024, 1024);
-moonLight.shadow.camera.left = -40;
-moonLight.shadow.camera.right = 40;
-moonLight.shadow.camera.top = 40;
-moonLight.shadow.camera.bottom = -40;
+moon.castShadow = true;
 
-scene.add(moonLight);
+moon.shadow.mapSize.set(2048, 2048);
 
-/* =========================================
-   LAMPADAIRES
-========================================= */
+moon.shadow.camera.left = -55;
+moon.shadow.camera.right = 55;
+moon.shadow.camera.top = 55;
+moon.shadow.camera.bottom = -55;
 
-function addLamp(x, z) {
-  const group = new THREE.Group();
+scene.add(moon);
 
-  group.position.set(x, 0, z);
+// Lumière dorée générale
 
-  cylinder(
-    group,
-    0, 2, 0,
-    0.055, 0.08, 4,
-    mats.black
+const goldenLight = new THREE.PointLight(
+  '#e5b878',
+  45,
+  35
+);
+
+goldenLight.position.set(0, 7, 4);
+
+scene.add(goldenLight);
+
+// =========================================
+// SOL PRINCIPAL
+// =========================================
+
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(200, 200),
+  materials.ground
+);
+
+ground.rotation.x = -Math.PI / 2;
+
+ground.position.y = 0;
+
+ground.receiveShadow = true;
+
+world.add(ground);
+
+// Sol pavé de la place
+
+const plaza = createBox(
+  world,
+  0, -0.08, 3,
+  60, 0.15, 65,
+  materials.ground,
+  false
+);
+
+// =========================================
+// CIEL ETOILE
+// =========================================
+
+const starPositions = [];
+
+for (let i = 0; i < 900; i++) {
+
+  starPositions.push(
+    (Math.random() - 0.5) * 350,
+    25 + Math.random() * 90,
+    (Math.random() - 0.5) * 350
   );
 
-  box(
-    group,
+}
+
+const starGeometry = new THREE.BufferGeometry();
+
+starGeometry.setAttribute(
+  'position',
+  new THREE.Float32BufferAttribute(starPositions, 3)
+);
+
+const starMaterial = new THREE.PointsMaterial({
+  color: '#f0d8a5',
+  size: 0.35,
+  transparent: true,
+  opacity: 0.85
+});
+
+const stars = new THREE.Points(
+  starGeometry,
+  starMaterial
+);
+
+scene.add(stars);
+
+// =========================================
+// FIN DE LA PARTIE 1
+// =========================================
+
+/* =========================================
+   LORETTE — PARTIE 2/3
+   CONSTRUCTION DU MONDE
+========================================= */
+
+// =========================================
+// OUTIL : LUMIERES DE DECOR
+// =========================================
+
+function addStreetLamp(x, z) {
+
+  const lamp = new THREE.Group();
+
+  lamp.position.set(x, 0, z);
+
+  createCylinder(
+    lamp, 0, 2, 0,
+    0.07, 0.11, 4,
+    materials.black
+  );
+
+  createBox(
+    lamp,
     0, 4, 0,
-    0.45, 0.12, 0.45,
-    mats.gold
+    0.65, 0.16, 0.65,
+    materials.gold,
+    false
   );
 
-  const bulb = sphere(
-    group,
-    0, 3.7, 0,
-    0.17,
-    material('#ffe2a1', 0.2)
+  const glass = new THREE.Mesh(
+    new THREE.SphereGeometry(0.2, 16, 12),
+    new THREE.MeshStandardMaterial({
+      color: '#ffe1a5',
+      emissive: '#ffbd65',
+      emissiveIntensity: 2
+    })
   );
 
-  bulb.material.emissive = new THREE.Color('#ffc76b');
-  bulb.material.emissiveIntensity = 2;
+  glass.position.set(0, 3.75, 0);
+  lamp.add(glass);
 
   const light = new THREE.PointLight(
-    '#ffd18c',
-    35,
-    11
+    '#ffc77b',
+    28,
+    13
   );
 
   light.position.set(0, 3.7, 0);
+  lamp.add(light);
 
-  group.add(light);
-  scene.add(group);
+  world.add(lamp);
 }
 
-/* =========================================
-   SOL ET ENVIRONNEMENT
-========================================= */
-
-const floor = new THREE.Mesh(
-  new THREE.PlaneGeometry(200, 200),
-  mats.ground
-);
-
-floor.rotation.x = -Math.PI / 2;
-floor.receiveShadow = true;
-scene.add(floor);
-
-// Grand parvis pavé
-box(scene, 0, 0.025, 5, 48, 0.05, 48, mats.stoneDark);
-
-// Pavés décoratifs
-for (let x = -22; x <= 22; x += 3) {
-  for (let z = -16; z <= 26; z += 3) {
-    if (Math.random() > 0.55) {
-      box(
-        scene,
-        x, 0.07, z,
-        2.7, 0.04, 2.7,
-        mats.stoneDark
-      );
-    }
-  }
-}
-
-// Chemin central
-box(scene, 0, 0.09, 6, 8, 0.08, 38, mats.stone);
-
-
-/* =========================================
-   GARE DE LA ROCHELLE
-========================================= */
+// =========================================
+// GARE DE LA ROCHELLE
+// =========================================
 
 const station = new THREE.Group();
 
-station.position.set(0, 0, -23);
-scene.add(station);
+station.position.set(0, 0, -27);
+
+world.add(station);
 
 // Corps principal
-box(
+
+createBox(
   station,
   0, 4, 0,
-  32, 8, 9,
-  material('#b6a18c')
+  34, 8, 12,
+  materials.wall
 );
 
 // Socle
-box(
+
+createBox(
   station,
   0, 0.35, 0,
-  33, 0.7, 9.5,
-  mats.stoneDark
+  35, 0.7, 12.5,
+  materials.purple
 );
 
-// Bandeau supérieur
-box(
+// Corniche
+
+createBox(
   station,
-  0, 8.15, 0,
-  32, 0.3, 9.2,
-  mats.gold
+  0, 8.1, 0,
+  35, 0.35, 12.8,
+  materials.gold,
+  false
 );
 
 // Toiture
-box(
+
+createBox(
   station,
-  0, 8.6, 0,
-  35, 0.6, 11,
-  mats.roof
+  0, 8.7, 0,
+  37, 0.8, 14,
+  materials.darkWood
 );
 
-// Façade
-box(
+// Fronton
+
+createBox(
   station,
-  0, 6.8, 4.65,
-  31, 0.2, 0.2,
-  mats.gold
+  0, 9.5, 0,
+  13, 0.8, 1.2,
+  materials.purple
 );
 
-// Fenêtres
-for (let x = -12; x <= 12; x += 4) {
+// Façade avant
 
-  box(
+for (let x = -14; x <= 14; x += 4) {
+
+  createBox(
     station,
-    x, 3.7, 4.56,
-    2.2, 3.7, 0.12,
-    mats.glass
+    x, 3.7, 6.05,
+    2.4, 3.8, 0.15,
+    materials.glass,
+    false
   );
 
-  box(
+  createBox(
     station,
-    x, 3.7, 4.65,
-    2.35, 0.12, 0.2,
-    mats.gold
+    x - 1.3, 3.7, 6.12,
+    0.12, 4.1, 0.15,
+    materials.gold,
+    false
   );
 
-  box(
+  createBox(
     station,
-    x, 3.7, 4.65,
-    0.12, 3.8, 0.2,
-    mats.gold
+    x + 1.3, 3.7, 6.12,
+    0.12, 4.1, 0.15,
+    materials.gold,
+    false
   );
+
 }
 
-// Entrée centrale
-box(
+// Entrée principale
+
+createBox(
   station,
-  0, 2.1, 4.75,
-  3.2, 4.1, 0.3,
-  mats.black
+  0, 2.2, 6.2,
+  3.8, 4.4, 0.3,
+  materials.black
 );
 
-box(
+createBox(
   station,
-  0, 2, 4.95,
-  2.5, 3.8, 0.12,
-  mats.glass
+  0, 2.2, 6.4,
+  2.8, 3.8, 0.12,
+  materials.glass,
+  false
 );
 
-// Colonnes
-for (let x = -15; x <= 15; x += 10) {
-  cylinder(
+// Colonnes décoratives
+
+for (let x = -16; x <= 16; x += 8) {
+
+  createCylinder(
     station,
-    x, 3.5, 5,
-    0.2, 0.25, 7,
-    mats.gold
+    x, 3.5, 6.5,
+    0.28, 0.28, 7,
+    materials.gold
   );
+
 }
 
-// Horloge décorative
-const clockDecoration = new THREE.Group();
+// Horloge
 
-clockDecoration.position.set(0, 6.5, 5);
-station.add(clockDecoration);
-
-sphere(
-  clockDecoration,
-  0, 0, 0,
-  0.85,
-  mats.gold
+createSphere(
+  station,
+  0, 6.5, 6.4,
+  0.9,
+  materials.gold
 );
 
-sphere(
-  clockDecoration,
-  0, 0, 0.06,
-  0.72,
-  mats.black
+createSphere(
+  station,
+  0, 6.5, 6.55,
+  0.76,
+  materials.black
 );
 
-box(
-  clockDecoration,
-  0, 0.1, 0.8,
-  0.04, 0.6, 0.05,
-  mats.gold
+// Panneau de gare
+
+createBox(
+  station,
+  0, 7.5, 6.5,
+  8, 0.7, 0.15,
+  materials.black,
+  false
 );
 
-box(
-  clockDecoration,
-  0.2, -0.12, 0.8,
-  0.4, 0.04, 0.05,
-  mats.gold
+// Lumière de façade
+
+const stationLight = new THREE.PointLight(
+  '#ffd49a',
+  50,
+  24
 );
 
+stationLight.position.set(0, 5, 10);
 
-/* =========================================
-   PASSERELLE DERRIERE LE BANC
-========================================= */
+station.add(stationLight);
+
+
+// =========================================
+// PASSERELLE
+// =========================================
 
 const bridge = new THREE.Group();
 
-bridge.position.set(0, 0, -9);
-scene.add(bridge);
+bridge.position.set(0, 0, -10);
 
-// Plateforme surélevée
-box(
+world.add(bridge);
+
+// Plateforme
+
+createBox(
   bridge,
-  0, 4, 0,
-  27, 0.55, 3.5,
-  mats.stone
+  0, 4.5, 0,
+  30, 0.55, 4,
+  materials.wall
+);
+
+// Sol de la passerelle
+
+createBox(
+  bridge,
+  0, 4.8, 0,
+  29, 0.12, 3.6,
+  materials.purple,
+  false
 );
 
 // Rambardes
+
 for (const side of [-1, 1]) {
 
-  box(
+  createBox(
     bridge,
-    0, 5.25, side * 1.65,
-    27, 0.18, 0.18,
-    mats.gold
+    0, 5.6, side * 1.85,
+    30, 0.15, 0.18,
+    materials.gold,
+    false
   );
 
-  for (let x = -13; x <= 13; x += 1.5) {
+  for (let x = -14; x <= 14; x += 1.5) {
 
-    box(
+    createBox(
       bridge,
-      x, 4.7, side * 1.65,
-      0.09, 1.2, 0.09,
-      mats.stone
+      x, 5.15, side * 1.85,
+      0.09, 0.9, 0.09,
+      materials.gold,
+      false
     );
 
   }
+
 }
 
 // Escaliers
-function makeStairs(x, direction) {
 
-  for (let i = 0; i < 10; i++) {
+function buildStairs(parent, x, direction) {
 
-    box(
-      bridge,
-      x + direction * i * 0.65,
-      0.2 + i * 0.4,
-      3 + i * 0.3,
-      1.4,
-      0.35 + i * 0.02,
-      1.1,
-      mats.stone
+  const stairGroup = new THREE.Group();
+
+  stairGroup.position.set(x, 0, 2.3);
+
+  parent.add(stairGroup);
+
+  for (let i = 0; i < 12; i++) {
+
+    createBox(
+      stairGroup,
+      direction * i * 0.62,
+      0.2 + i * 0.37,
+      i * 0.25,
+      1.5,
+      0.35 + i * 0.025,
+      1.3,
+      materials.wall
     );
 
   }
 
 }
 
-makeStairs(-13, 1);
-makeStairs(13, -1);
+buildStairs(bridge, -14, 1);
+buildStairs(bridge, 14, -1);
 
 
-/* =========================================
-   LE BANC DE VOTRE PREMIERE RENCONTRE
-========================================= */
+// =========================================
+// LE BANC DE VOTRE RENCONTRE
+// =========================================
 
 const bench = new THREE.Group();
 
 bench.position.set(0, 0, 3.8);
-scene.add(bench);
 
-// Assise
-box(
-  bench,
-  0, 0.9, 0,
-  2.8, 0.16, 0.65,
-  mats.woodLight
-);
+world.add(bench);
 
-// Dossier
-box(
-  bench,
-  0, 1.45, -0.27,
-  2.8, 0.8, 0.15,
-  mats.wood
-);
+// Pieds métalliques
 
-// Supports
 for (const x of [-1, 1]) {
 
-  box(
+  createBox(
     bench,
-    x, 0.48, 0,
-    0.13, 0.9, 0.7,
-    mats.black
+    x, 0.42, 0,
+    0.14, 0.85, 0.6,
+    materials.black
   );
 
 }
 
-// Plaque dorée
-box(
+// Assise
+
+createBox(
   bench,
-  0, 1.46, -0.36,
-  0.85, 0.18, 0.025,
-  mats.gold
+  0, 0.88, 0,
+  2.8, 0.17, 0.65,
+  materials.wood
 );
 
-// Inscription décorative
-box(
+// Lattes du siège
+
+for (let x = -1; x <= 1; x += 0.5) {
+
+  createBox(
+    bench,
+    x, 0.99, 0,
+    0.46, 0.035, 0.68,
+    materials.darkWood,
+    false
+  );
+
+}
+
+// Dossier
+
+createBox(
   bench,
-  0, 1.46, -0.38,
-  0.7, 0.09, 0.03,
-  mats.black
+  0, 1.45, -0.27,
+  2.8, 0.8, 0.15,
+  materials.wood
 );
 
+// Lattes du dossier
 
-/* =========================================
-   LAMPADAIRES DU PARVIS
-========================================= */
+for (let y = 1.2; y <= 1.7; y += 0.25) {
 
-[
-  [-9, 2],
-  [9, 2],
-  [-11, -7],
-  [11, -7],
-  [-14, -19],
-  [14, -19],
-  [-8, 17],
-  [8, 17]
-].forEach(([x, z]) => {
-  addLamp(x, z);
-});
+  createBox(
+    bench,
+    0, y, -0.36,
+    2.75, 0.13, 0.04,
+    materials.darkWood,
+    false
+  );
+
+}
+
+// Plaque commémorative
+
+createBox(
+  bench,
+  0, 1.46, -0.39,
+  0.9, 0.2, 0.04,
+  materials.gold,
+  false
+);
+
+// Petit éclairage sous le banc
+
+const benchLight = new THREE.PointLight(
+  '#d8b778',
+  4,
+  5
+);
+
+benchLight.position.set(0, 0.3, 0);
+
+bench.add(benchLight);
 
 
-/* =========================================
-   ARBRES
-========================================= */
+// =========================================
+// ARBRES
+// =========================================
 
-function makeTree(x, z, scale = 1) {
+function createTree(x, z, scale = 1) {
 
   const tree = new THREE.Group();
 
   tree.position.set(x, 0, z);
   tree.scale.setScalar(scale);
 
-  cylinder(
+  createCylinder(
     tree,
     0, 1.3, 0,
-    0.25, 0.35, 2.6,
-    mats.wood
+    0.2, 0.3, 2.6,
+    materials.darkWood
   );
 
-  const leaves = material('#34354a');
+  const foliage = new THREE.MeshStandardMaterial({
+    color: '#354238',
+    roughness: 1
+  });
 
-  sphere(tree, 0, 3.1, 0, 1.45, leaves);
-  sphere(tree, -0.65, 3.5, 0, 1, leaves);
-  sphere(tree, 0.65, 3.6, 0, 1.05, leaves);
+  for (let i = 0; i < 5; i++) {
 
-  scene.add(tree);
+    const leaves = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(
+        1.15 - i * 0.08,
+        2
+      ),
+      foliage
+    );
+
+    leaves.position.set(
+      Math.sin(i * 2) * 0.5,
+      2.6 + i * 0.35,
+      Math.cos(i * 2) * 0.5
+    );
+
+    leaves.castShadow = true;
+
+    tree.add(leaves);
+
+  }
+
+  world.add(tree);
 
 }
 
 [
-  [-19, 3],
-  [19, 3],
-  [-20, 15],
-  [20, 15],
-  [-22, -9],
-  [22, -9],
-  [-18, 26],
-  [18, 26]
+  [-21, 4],
+  [21, 4],
+  [-23, 16],
+  [23, 16],
+  [-24, -10],
+  [24, -10],
+  [-19, 28],
+  [19, 28]
 ].forEach(([x, z]) => {
-  makeTree(x, z, 1.15);
+  createTree(x, z, 1.2);
 });
 
-/* =========================================
-   PERSONNAGE PRINCIPAL
-========================================= */
 
-const player = new THREE.Group();
-scene.add(player);
+// =========================================
+// LAMPADAIRES DE LA PLACE
+// =========================================
 
-const body = new THREE.Group();
-player.add(body);
+[
+  [-10, 3],
+  [10, 3],
+  [-12, -6],
+  [12, -6],
+  [-16, -22],
+  [16, -22],
+  [-8, 17],
+  [8, 17]
+].forEach(([x, z]) => {
+  addStreetLamp(x, z);
+});
 
-const skin = material('#d9b393');
-const clothes = material('#32223f');
-const coat = material('#58416a');
-const shoes = material('#191522');
 
-// Corps
-const torso = new THREE.Mesh(
-  new THREE.CapsuleGeometry(0.38, 0.8, 5, 10),
-  coat
-);
+// =========================================
+// BATIMENTS AUTOUR DE LA PLACE
+// =========================================
 
-torso.position.y = 1.35;
-torso.castShadow = true;
-body.add(torso);
+function createBuilding(x, z, width, depth, height) {
 
-// Tête
-const head = new THREE.Mesh(
-  new THREE.SphereGeometry(0.29, 20, 16),
-  skin
-);
+  const building = new THREE.Group();
 
-head.position.y = 2.18;
-head.castShadow = true;
-body.add(head);
+  building.position.set(x, 0, z);
 
-// Cheveux
-const hair = new THREE.Mesh(
-  new THREE.SphereGeometry(
-    0.3, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.58
-  ),
-  material('#29202e')
-);
+  world.add(building);
 
-hair.position.y = 2.28;
-body.add(hair);
-
-// Membres articulés
-function makeLimb(x, y, length, mat) {
-
-  const pivot = new THREE.Group();
-  pivot.position.set(x, y, 0);
-
-  const limb = new THREE.Mesh(
-    new THREE.CapsuleGeometry(0.12, length, 4, 8),
-    mat
+  createBox(
+    building,
+    0, height / 2, 0,
+    width, height, depth,
+    materials.wall
   );
 
-  limb.position.y = -length * 0.35;
-  limb.castShadow = true;
+  createBox(
+    building,
+    0, height + 0.3, 0,
+    width + 0.7, 0.6, depth + 0.7,
+    materials.darkWood
+  );
 
-  pivot.add(limb);
-  body.add(pivot);
+  // Fenêtres avant
 
-  return pivot;
+  const windows = Math.max(
+    1,
+    Math.floor(width / 3)
+  );
+
+  for (let i = 0; i < windows; i++) {
+
+    const wx =
+      -width / 2 +
+      (i + 1) * width / (windows + 1);
+
+    createBox(
+      building,
+      wx, height * 0.65, depth / 2 + 0.04,
+      1.1, 1.5, 0.12,
+      materials.glass,
+      false
+    );
+
+    createBox(
+      building,
+      wx, height * 0.65, depth / 2 + 0.12,
+      1.25, 0.08, 0.15,
+      materials.gold,
+      false
+    );
+
+  }
+
+  // Porte
+
+  createBox(
+    building,
+    0, 1.2, depth / 2 + 0.08,
+    1.5, 2.4, 0.15,
+    materials.darkWood
+  );
+
+  // Enseigne lumineuse
+
+  const signLight = new THREE.PointLight(
+    '#d8b778',
+    6,
+    8
+  );
+
+  signLight.position.set(
+    0,
+    height - 1,
+    depth / 2 + 1
+  );
+
+  building.add(signLight);
+
 }
 
-const leftArm = makeLimb(-0.45, 1.75, 0.65, coat);
-const rightArm = makeLimb(0.45, 1.75, 0.65, coat);
+// Petits bâtiments autour de la place
 
-const leftLeg = makeLimb(-0.2, 0.8, 0.65, clothes);
-const rightLeg = makeLimb(0.2, 0.8, 0.65, clothes);
+createBuilding(-30, 5, 9, 10, 9);
+createBuilding(30, 5, 9, 10, 9);
 
-// Chaussures
-const leftShoe = new THREE.Mesh(
-  new THREE.BoxGeometry(0.3, 0.15, 0.45),
-  shoes
-);
+createBuilding(-32, -12, 10, 11, 8);
+createBuilding(32, -12, 10, 11, 8);
 
-leftShoe.position.set(-0.2, 0.12, 0.1);
-body.add(leftShoe);
-
-const rightShoe = leftShoe.clone();
-rightShoe.position.x = 0.2;
-body.add(rightShoe);
-
-// Position de départ
-player.position.set(0, 0, 13);
-
+// =========================================
+// FIN DE LA PARTIE 2
+// =========================================
 
 /* =========================================
-   CAMERA TROISIEME PERSONNE
+   LORETTE — PARTIE 3/3
+   MOTEUR INTERACTIF
 ========================================= */
 
-let cameraYaw = 0;
-let cameraPitch = 0.35;
-let cameraDistance = 9;
+// =========================================
+// JOUEUR PREMIERE PERSONNE
+// =========================================
 
-function updateCamera() {
+const player = {
+  position: new THREE.Vector3(0, 0, 12),
+  height: 1.7,
+  speed: 5,
+  radius: 0.38
+};
 
-  const target = new THREE.Vector3(
-    player.position.x,
-    player.position.y + 1.45,
-    player.position.z
-  );
+camera.position.copy(player.position);
+camera.position.y += player.height;
 
-  const horizontal = Math.cos(cameraPitch) * cameraDistance;
-  const vertical = Math.sin(cameraPitch) * cameraDistance;
+camera.rotation.order = 'YXZ';
 
-  const offset = new THREE.Vector3(
-    Math.sin(cameraYaw) * horizontal,
-    vertical,
-    Math.cos(cameraYaw) * horizontal
-  );
-
-  camera.position.copy(target).add(offset);
-  camera.lookAt(target);
-}
-
-
-/* =========================================
-   COMMANDES CLAVIER
-========================================= */
+let yaw = 0;
+let pitch = 0;
 
 const keys = {};
+
+let paused = false;
+let moving = false;
+let walkTime = 0;
+
+// =========================================
+// COLLISIONS
+// =========================================
+
+const collisionBoxes = [];
+
+world.updateMatrixWorld(true);
+
+for (const object of objects) {
+
+  let parent = object;
+  let isBench = false;
+
+  while (parent) {
+    if (parent === bench) {
+      isBench = true;
+      break;
+    }
+    parent = parent.parent;
+  }
+
+  if (isBench) continue;
+
+  const box = new THREE.Box3().setFromObject(object);
+
+  if (box.isEmpty()) continue;
+
+  collisionBoxes.push(box);
+
+}
+
+function canMoveTo(x, z) {
+
+  const radius = player.radius;
+
+  const playerBox = new THREE.Box3(
+    new THREE.Vector3(
+      x - radius,
+      0.1,
+      z - radius
+    ),
+    new THREE.Vector3(
+      x + radius,
+      1.65,
+      z + radius
+    )
+  );
+
+  for (const box of collisionBoxes) {
+
+    if (playerBox.intersectsBox(box)) {
+      return false;
+    }
+
+  }
+
+  return true;
+
+}
+
+// =========================================
+// CLAVIER
+// =========================================
 
 window.addEventListener('keydown', event => {
 
   keys[event.key.toLowerCase()] = true;
 
-  if (event.key.toLowerCase() === 'e') {
+  if (
+    event.key.toLowerCase() === 'e' &&
+    !event.repeat
+  ) {
     interact();
+  }
+
+  if (event.key === 'Escape') {
+
+    paused = !paused;
+
+    document
+      .getElementById('game-menu')
+      .classList.toggle('hidden', !paused);
+
   }
 
 });
@@ -675,32 +1139,98 @@ window.addEventListener('keyup', event => {
 
 });
 
+// =========================================
+// CAMERA SOURIS
+// =========================================
 
-/* =========================================
-   JOYSTICK MOBILE
-========================================= */
+let mouseDragging = false;
+let lastMouseX = 0;
+let lastMouseY = 0;
 
-const joystickBase = document.getElementById('joystick-base');
-const joystickKnob = document.getElementById('joystick-knob');
+renderer.domElement.addEventListener(
+  'pointerdown',
+  event => {
 
-let joystick = {
-  x: 0,
-  y: 0
-};
+    if (event.pointerType === 'mouse') {
 
+      if (event.button !== 0) return;
+
+      mouseDragging = true;
+
+      lastMouseX = event.clientX;
+      lastMouseY = event.clientY;
+
+    } else {
+
+      mouseDragging = true;
+
+      lastMouseX = event.clientX;
+      lastMouseY = event.clientY;
+
+    }
+
+  }
+);
+
+window.addEventListener('pointermove', event => {
+
+  if (!mouseDragging || paused) return;
+
+  const dx = event.clientX - lastMouseX;
+  const dy = event.clientY - lastMouseY;
+
+  yaw -= dx * 0.004;
+  pitch -= dy * 0.003;
+
+  pitch = THREE.MathUtils.clamp(
+    pitch,
+    -1.15,
+    1.15
+  );
+
+  lastMouseX = event.clientX;
+  lastMouseY = event.clientY;
+
+});
+
+window.addEventListener('pointerup', () => {
+
+  mouseDragging = false;
+
+});
+
+window.addEventListener('pointercancel', () => {
+
+  mouseDragging = false;
+
+});
+
+// =========================================
+// JOYSTICK TELEPHONE
+// =========================================
+
+const joystickBase =
+  document.getElementById('joystick-base');
+
+const joystickKnob =
+  document.getElementById('joystick-knob');
+
+let joystickX = 0;
+let joystickY = 0;
 let joystickActive = false;
 
-function moveJoystick(event) {
+function updateJoystick(event) {
 
   const rect = joystickBase.getBoundingClientRect();
 
-  const cx = rect.left + rect.width / 2;
-  const cy = rect.top + rect.height / 2;
+  const centerX = rect.left + rect.width / 2;
+  const centerY = rect.top + rect.height / 2;
 
-  let dx = event.clientX - cx;
-  let dy = event.clientY - cy;
+  let dx = event.clientX - centerX;
+  let dy = event.clientY - centerY;
 
   const max = 33;
+
   const distance = Math.hypot(dx, dy);
 
   if (distance > max) {
@@ -710,8 +1240,8 @@ function moveJoystick(event) {
 
   }
 
-  joystick.x = dx / max;
-  joystick.y = dy / max;
+  joystickX = dx / max;
+  joystickY = dy / max;
 
   joystickKnob.style.transform =
     `translate(${dx}px, ${dy}px)`;
@@ -720,19 +1250,21 @@ function moveJoystick(event) {
 
 joystickBase.addEventListener('pointerdown', event => {
 
+  event.preventDefault();
+
   joystickActive = true;
 
   joystickBase.setPointerCapture(event.pointerId);
 
-  moveJoystick(event);
+  updateJoystick(event);
 
 });
 
 joystickBase.addEventListener('pointermove', event => {
 
-  if (joystickActive) {
-    moveJoystick(event);
-  }
+  if (!joystickActive) return;
+
+  updateJoystick(event);
 
 });
 
@@ -740,8 +1272,8 @@ function releaseJoystick() {
 
   joystickActive = false;
 
-  joystick.x = 0;
-  joystick.y = 0;
+  joystickX = 0;
+  joystickY = 0;
 
   joystickKnob.style.transform = 'translate(0,0)';
 
@@ -750,166 +1282,259 @@ function releaseJoystick() {
 joystickBase.addEventListener('pointerup', releaseJoystick);
 joystickBase.addEventListener('pointercancel', releaseJoystick);
 
+// =========================================
+// MAINS VISIBLES
+// =========================================
 
-/* =========================================
-   CAMERA TACTILE
-========================================= */
+const hands = new THREE.Group();
 
-let dragging = false;
+camera.add(hands);
 
-let lastPointer = {
-  x: 0,
-  y: 0
-};
+scene.add(camera);
 
-renderer.domElement.addEventListener('pointerdown', event => {
-
-  if (
-    event.clientX < window.innerWidth * 0.3 &&
-    event.clientY > window.innerHeight * 0.65
-  ) {
-    return;
-  }
-
-  dragging = true;
-
-  lastPointer.x = event.clientX;
-  lastPointer.y = event.clientY;
-
+const skinMaterial = new THREE.MeshStandardMaterial({
+  color: '#c99576',
+  roughness: 0.82
 });
 
-window.addEventListener('pointermove', event => {
+const sleeveMaterial = new THREE.MeshStandardMaterial({
+  color: '#493458',
+  roughness: 0.9
+});
 
-  if (!dragging) return;
+function createHand(side) {
 
-  const dx = event.clientX - lastPointer.x;
-  const dy = event.clientY - lastPointer.y;
+  const hand = new THREE.Group();
 
-  cameraYaw -= dx * 0.005;
-  cameraPitch += dy * 0.003;
-
-  cameraPitch = THREE.MathUtils.clamp(
-    cameraPitch,
-    0.12,
-    0.9
+  const sleeve = new THREE.Mesh(
+    new THREE.CylinderGeometry(
+      0.105,
+      0.13,
+      0.42,
+      12
+    ),
+    sleeveMaterial
   );
 
-  lastPointer.x = event.clientX;
-  lastPointer.y = event.clientY;
+  sleeve.rotation.z = side * 0.2;
 
-});
+  sleeve.position.y = -0.15;
 
-window.addEventListener('pointerup', () => {
+  hand.add(sleeve);
 
-  dragging = false;
+  const palm = new THREE.Mesh(
+    new THREE.BoxGeometry(
+      0.19,
+      0.22,
+      0.09
+    ),
+    skinMaterial
+  );
 
-});
+  palm.position.y = 0.08;
 
+  hand.add(palm);
 
-/* =========================================
-   DEPLACEMENT ET ANIMATIONS
-========================================= */
+  for (let i = 0; i < 4; i++) {
 
-let moving = false;
-let walkTime = 0;
+    const finger = new THREE.Mesh(
+      new THREE.CapsuleGeometry(
+        0.025,
+        0.09,
+        3,
+        6
+      ),
+      skinMaterial
+    );
 
-const clock = new THREE.Clock();
+    finger.position.set(
+      (i - 1.5) * 0.045,
+      0.21,
+      0
+    );
 
-function updatePlayer(delta) {
+    hand.add(finger);
+
+  }
+
+  hand.position.set(
+    side * 0.34,
+    -0.48,
+    -0.65
+  );
+
+  hand.rotation.z = side * -0.3;
+
+  hands.add(hand);
+
+  return hand;
+
+}
+
+const leftHand = createHand(-1);
+const rightHand = createHand(1);
+
+// =========================================
+// DEPLACEMENT
+// =========================================
+
+function updateMovement(delta) {
+
+  if (paused) return;
 
   let forward = 0;
   let sideways = 0;
 
-  if (keys['w'] || keys['z'] || keys['arrowup']) forward += 1;
-  if (keys['s'] || keys['arrowdown']) forward -= 1;
-  if (keys['a'] || keys['q'] || keys['arrowleft']) sideways -= 1;
-  if (keys['d'] || keys['arrowright']) sideways += 1;
+  if (
+    keys['z'] ||
+    keys['w'] ||
+    keys['arrowup']
+  ) forward += 1;
 
-  forward += -joystick.y;
-  sideways += joystick.x;
+  if (
+    keys['s'] ||
+    keys['arrowdown']
+  ) forward -= 1;
 
-  const magnitude = Math.hypot(forward, sideways);
+  if (
+    keys['q'] ||
+    keys['a'] ||
+    keys['arrowleft']
+  ) sideways -= 1;
 
-  moving = magnitude > 0.08;
+  if (
+    keys['d'] ||
+    keys['arrowright']
+  ) sideways += 1;
+
+  forward -= joystickY;
+  sideways += joystickX;
+
+  const length = Math.hypot(forward, sideways);
+
+  moving = length > 0.08;
 
   if (!moving) {
 
-    body.position.y = 0;
-
-    leftLeg.rotation.x = 0;
-    rightLeg.rotation.x = 0;
-    leftArm.rotation.x = 0;
-    rightArm.rotation.x = 0;
+    hands.position.y = 0;
 
     return;
+
   }
 
-  forward /= Math.max(1, magnitude);
-  sideways /= Math.max(1, magnitude);
+  forward /= Math.max(1, length);
+  sideways /= Math.max(1, length);
 
-  const speed = keys['shift'] ? 9 : 5;
-  const direction = cameraYaw;
+  const speed =
+    keys['shift'] ? 8 : player.speed;
 
-  const moveX =
-    sideways * Math.cos(direction) +
-    forward * Math.sin(direction);
+  const sin = Math.sin(yaw);
+  const cos = Math.cos(yaw);
 
-  const moveZ =
-    -sideways * Math.sin(direction) -
-    forward * Math.cos(direction);
+  const dx =
+    sideways * cos - forward * sin;
 
-  player.position.x += moveX * speed * delta;
-  player.position.z += moveZ * speed * delta;
+  const dz =
+    -sideways * sin - forward * cos;
+
+  const nextX =
+    player.position.x + dx * speed * delta;
+
+  const nextZ =
+    player.position.z + dz * speed * delta;
+
+  // Collisions indépendantes sur chaque axe
+
+  if (canMoveTo(nextX, player.position.z)) {
+    player.position.x = nextX;
+  }
+
+  if (canMoveTo(player.position.x, nextZ)) {
+    player.position.z = nextZ;
+  }
+
+  // Limites du monde actuel
 
   player.position.x = THREE.MathUtils.clamp(
     player.position.x,
-    -23,
-    23
+    -48,
+    48
   );
 
   player.position.z = THREE.MathUtils.clamp(
     player.position.z,
-    -34,
-    34
+    -48,
+    48
   );
 
-  player.rotation.y = Math.atan2(moveX, moveZ);
+  camera.position.set(
+    player.position.x,
+    player.height,
+    player.position.z
+  );
 
-  // Animation de marche
-  walkTime += delta * 11;
+  camera.rotation.set(
+    pitch,
+    yaw,
+    0,
+    'YXZ'
+  );
 
-  const swing = Math.sin(walkTime) * 0.65;
+  // Animation des mains
 
-  leftLeg.rotation.x = swing;
-  rightLeg.rotation.x = -swing;
+  walkTime += delta * 9;
 
-  leftArm.rotation.x = -swing * 0.65;
-  rightArm.rotation.x = swing * 0.65;
+  hands.position.y =
+    Math.sin(walkTime * 2) * 0.025;
 
-  body.position.y =
-    Math.abs(Math.sin(walkTime * 2)) * 0.045;
+  leftHand.rotation.x =
+    Math.sin(walkTime) * 0.08;
+
+  rightHand.rotation.x =
+    -Math.sin(walkTime) * 0.08;
 
 }
 
-/* =========================================
-   INTERACTIONS AVEC LE MONDE
-========================================= */
+// =========================================
+// INTERACTIONS
+// =========================================
 
 const interactionMessage =
   document.getElementById('interaction-message');
 
-let nearBench = false;
+const locationName =
+  document.getElementById('location-name');
+
+const missionStatus =
+  document.getElementById('mission-status');
+
+let benchDiscovered = false;
 
 function updateInteractions() {
 
-  const distance = player.position.distanceTo(bench.position);
+  const distance = camera.position.distanceTo(
+    bench.position.clone().add(
+      new THREE.Vector3(0, 1, 0)
+    )
+  );
 
-  nearBench = distance < 3.8;
+  const direction = new THREE.Vector3(0, 0, -1);
+
+  direction.applyQuaternion(camera.quaternion);
+
+  const toBench = bench.position
+    .clone()
+    .sub(camera.position)
+    .normalize();
+
+  const facing = direction.dot(toBench);
+
+  const nearBench = distance < 4 && facing > 0.35;
 
   if (nearBench) {
 
     interactionMessage.textContent =
-      'Un souvenir vous attend ici... Appuie sur E pour examiner.';
+      '✦ Examiner le banc — Appuie sur E';
 
     interactionMessage.classList.add('visible');
 
@@ -921,25 +1546,28 @@ function updateInteractions() {
 
 }
 
-
-/* =========================================
-   PREMIER SOUVENIR : LE BANC
-========================================= */
-
 function interact() {
 
-  if (nearBench) {
+  const distance = camera.position.distanceTo(
+    bench.position.clone().add(
+      new THREE.Vector3(0, 1, 0)
+    )
+  );
+
+  if (distance < 4) {
+
+    benchDiscovered = true;
+
+    locationName.textContent =
+      'Le banc de La Rochelle';
+
+    missionStatus.textContent =
+      'Premier souvenir découvert';
 
     interactionMessage.textContent =
-      'Le banc de votre première rencontre. Un souvenir inoubliable.';
+      '28 juillet 2025. Tout a commencé par un message. Puis un jour, vous vous êtes retrouvés ici, devant cette gare.';
 
-    document.getElementById('mission-status').textContent =
-      'SOUVENIR DECOUVERT';
-
-    document
-      .getElementById('location-name')
-      .querySelector('h2')
-      .textContent = 'Le banc de La Rochelle';
+    interactionMessage.classList.add('visible');
 
   }
 
@@ -949,20 +1577,60 @@ document
   .getElementById('interact-button')
   .addEventListener('click', interact);
 
+// =========================================
+// SONS PROCEDURAUX
+// =========================================
 
-/* =========================================
-   MENU PRINCIPAL ET PAUSE
-========================================= */
+let audioContext = null;
+let ambientStarted = false;
+
+function startAudio() {
+
+  if (ambientStarted) return;
+
+  const AudioContextClass =
+    window.AudioContext ||
+    window.webkitAudioContext;
+
+  if (!AudioContextClass) return;
+
+  audioContext = new AudioContextClass();
+
+  const oscillator = audioContext.createOscillator();
+
+  const volume = audioContext.createGain();
+
+  oscillator.type = 'sine';
+
+  oscillator.frequency.value = 110;
+
+  volume.gain.value = 0.012;
+
+  oscillator.connect(volume);
+  volume.connect(audioContext.destination);
+
+  oscillator.start();
+
+  ambientStarted = true;
+
+}
+
+window.addEventListener('pointerdown', startAudio, {
+  once: true
+});
+
+// =========================================
+// MENU
+// =========================================
 
 const menu = document.getElementById('game-menu');
-
-let paused = false;
 
 document
   .getElementById('menu-button')
   .addEventListener('click', () => {
 
     paused = true;
+
     menu.classList.remove('hidden');
 
   });
@@ -972,6 +1640,7 @@ document
   .addEventListener('click', () => {
 
     paused = false;
+
     menu.classList.add('hidden');
 
   });
@@ -980,18 +1649,20 @@ document
   .getElementById('restart-button')
   .addEventListener('click', () => {
 
-    player.position.set(0, 0, 13);
+    player.position.set(0, 0, 12);
 
-    cameraYaw = 0;
-    cameraPitch = 0.35;
+    camera.position.set(0, 1.7, 12);
 
-    document.getElementById('mission-status').textContent =
-      'EXPLORATION';
+    yaw = 0;
+    pitch = 0;
 
-    document
-      .getElementById('location-name')
-      .querySelector('h2')
-      .textContent = 'Un nouveau départ';
+    benchDiscovered = false;
+
+    locationName.textContent =
+      'Un nouveau départ';
+
+    missionStatus.textContent =
+      'Explorer les environs';
 
     interactionMessage.classList.remove('visible');
 
@@ -1001,46 +1672,9 @@ document
 
   });
 
-
-/* =========================================
-   ETOILES DANS LE CIEL
-========================================= */
-
-const starGeometry = new THREE.BufferGeometry();
-
-const starPositions = [];
-
-for (let i = 0; i < 500; i++) {
-
-  starPositions.push(
-    (Math.random() - 0.5) * 180,
-    12 + Math.random() * 65,
-    (Math.random() - 0.5) * 180
-  );
-
-}
-
-starGeometry.setAttribute(
-  'position',
-  new THREE.Float32BufferAttribute(starPositions, 3)
-);
-
-const stars = new THREE.Points(
-  starGeometry,
-  new THREE.PointsMaterial({
-    color: '#f5dfb2',
-    size: 0.35,
-    transparent: true,
-    opacity: 0.8
-  })
-);
-
-scene.add(stars);
-
-
-/* =========================================
-   REDIMENSIONNEMENT TELEPHONE
-========================================= */
+// =========================================
+// RESOLUTION ECRAN
+// =========================================
 
 window.addEventListener('resize', () => {
 
@@ -1055,54 +1689,58 @@ window.addEventListener('resize', () => {
   );
 
   renderer.setPixelRatio(
-    Math.min(window.devicePixelRatio, 1.7)
+    Math.min(window.devicePixelRatio, 1.5)
   );
 
 });
 
-
-/* =========================================
-   BOUCLE PRINCIPALE DU JEU
-========================================= */
+// =========================================
+// BOUCLE PRINCIPALE
+// =========================================
 
 function animate() {
 
   requestAnimationFrame(animate);
 
-  const delta = Math.min(clock.getDelta(), 0.05);
+  const delta = Math.min(
+    clock.getDelta(),
+    0.05
+  );
 
   if (!paused) {
 
-    updatePlayer(delta);
+    updateMovement(delta);
 
     updateInteractions();
 
   }
 
-  updateCamera();
-
   renderer.render(scene, camera);
 
 }
 
+// =========================================
+// DEMARRAGE
+// =========================================
 
-/* =========================================
-   LANCEMENT DU MONDE
-========================================= */
+camera.position.set(0, 1.7, 12);
 
-updateCamera();
+camera.rotation.set(0, 0, 0);
 
 animate();
 
+const loadingScreen =
+  document.getElementById('loading-screen');
+
 setTimeout(() => {
 
-  loading.style.opacity = '0';
+  loadingScreen.style.opacity = '0';
 
   setTimeout(() => {
 
-    loading.style.display = 'none';
+    loadingScreen.style.display = 'none';
 
-  }, 850);
+  }, 1000);
 
-}, 1500);
+}, 1800);
 
