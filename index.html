@@ -4,84 +4,82 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#10091e">
+  <meta name="theme-color" content="#171027">
 
   <title>LORETTE — Notre monde</title>
 
   <link rel="stylesheet" href="style.css">
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
 </head>
 
 <body>
 
-  <div id="game-container">
-    <canvas id="game-canvas"></canvas>
+  <canvas id="game-canvas"></canvas>
+
+  <div id="loading-screen">
+    <div class="loading-content">
+      <div class="loading-symbol">L</div>
+      <h1>LORETTE</h1>
+      <p>Un monde créé pour toi.</p>
+      <div class="loading-bar"></div>
+    </div>
   </div>
 
-  <!-- INTERFACE DU JEU -->
+  <div id="game-interface">
 
-  <div id="interface">
-
-    <header class="topbar">
-      <div class="game-logo">LORETTE</div>
-      <div class="mission-status" id="mission-status">
-        EXPLORATION
-      </div>
-      <button id="menu-button">☰</button>
-    </header>
-
-    <div id="location-name">
-      <span>MONDE DES SOUVENIRS</span>
-      <h2>Un nouveau départ</h2>
-    </div>
-
-    <!-- INFORMATIONS -->
-
-    <div id="interaction-message">
-      Approche-toi pour découvrir cet endroit.
-    </div>
-
-    <!-- COMMANDES MOBILES -->
-
-    <div id="mobile-controls">
-
-      <div id="joystick-area">
-        <div id="joystick-base">
-          <div id="joystick-knob"></div>
+    <div class="top-interface">
+      <div class="location">
+        <span>✦</span>
+        <div>
+          <small>CHAPITRE I</small>
+          <h2 id="location-name">Un nouveau départ</h2>
         </div>
       </div>
 
-      <div id="action-controls">
-        <button id="interact-button">E</button>
-        <span>INTERAGIR</span>
+      <button id="menu-button">☰</button>
+    </div>
+
+    <div id="mission-panel">
+      <small>OBJECTIF ACTUEL</small>
+      <p id="mission-status">Explorer les environs</p>
+    </div>
+
+    <div id="interaction-message"></div>
+
+    <div id="mobile-controls">
+
+      <div id="joystick-base">
+        <div id="joystick-knob"></div>
       </div>
+
+      <button id="look-help">GLISSER POUR REGARDER</button>
+
+      <button id="interact-button">INTERAGIR</button>
 
     </div>
 
-    <!-- MENU -->
+  </div>
 
-    <div id="game-menu" class="hidden">
-      <div class="menu-panel">
-        <div class="game-logo">LORETTE</div>
-        <h2>Notre monde secret</h2>
+  <div id="game-menu" class="hidden">
+    <div class="menu-content">
+      <p class="menu-subtitle">LORETTE — NOTRE MONDE</p>
+      <h1>Pause</h1>
 
-        <button id="resume-button">REPRENDRE</button>
-        <button id="restart-button">RECOMMENCER</button>
+      <button id="resume-button">Reprendre l'aventure</button>
+      <button id="restart-button">Recommencer</button>
 
-        <p>28 JUILLET 2025</p>
-      </div>
+      <p class="menu-footer">
+        Chaque endroit raconte une partie de notre histoire.
+      </p>
     </div>
-
-    <!-- CHARGEMENT -->
-
-    <div id="loading-screen">
-      <div class="loading-moon"></div>
-      <h1>LORETTE</h1>
-      <p>LE MONDE PREND VIE...</p>
-      <div class="loading-bar">
-        <span></span>
-      </div>
-    </div>
-
   </div>
 
   <script type="module" src="game.js"></script>
