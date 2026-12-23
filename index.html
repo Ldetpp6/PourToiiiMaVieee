@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ARCZERO 3D — 6 Gardiens & Mondes</title>
+  <title>ARCZERO 3D v8 — Textures & Combat</title>
   <style>
     :root {
-      --bg: #0b0e14;
-      --panel: rgba(18, 22, 30, 0.92);
-      --ink: #f1f5f9;
+      --bg: #080b10;
+      --panel: rgba(15, 20, 29, 0.9);
+      --ink: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
       --gold: #fbbf24;
@@ -18,14 +18,14 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%;
-      background: #06080c; color: var(--ink);
+      background: #05070b; color: var(--ink);
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
     #app {
       position: relative; width: 100%; max-width: 460px; height: 100%; max-height: 920px;
-      background: var(--bg); border: 1px solid rgba(255,255,255,.1);
-      box-shadow: 0 24px 90px rgba(0,0,0,.8); overflow: hidden;
+      background: var(--bg); border: 1px solid rgba(255,255,255,.12);
+      box-shadow: 0 28px 100px rgba(0,0,0,.85); overflow: hidden;
     }
     #view3d { width: 100%; height: 100%; display: block; touch-action: none; }
 
@@ -34,63 +34,66 @@
       display: flex; flex-direction: column; justify-content: space-between;
     }
     .hud.hidden { display: none; }
-    .top-stack { display: flex; flex-direction: column; gap: 7px; }
-    .xp-bar { height: 7px; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; }
-    .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--gold)); transition: width .15s; }
+    .top-stack { display: flex; flex-direction: column; gap: 6px; }
+    .xp-bar { height: 6px; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; }
+    .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--gold)); }
     .chips { display: flex; justify-content: space-between; gap: 5px; flex-wrap: wrap; }
     .chip {
-      pointer-events: auto; background: var(--panel); border: 1px solid rgba(255,255,255,.14);
+      pointer-events: auto; background: var(--panel); border: 1px solid rgba(255,255,255,.16);
       border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 800; color: var(--ink);
     }
     .obj-card {
-      background: var(--panel); border: 1px solid rgba(56,189,248,.4);
-      border-radius: 12px; padding: 8px 12px; display: flex; flex-direction: column; gap: 5px;
+      background: var(--panel); border: 1px solid rgba(56,189,248,.45);
+      border-radius: 12px; padding: 7px 11px; display: flex; flex-direction: column; gap: 4px;
     }
     .obj-row { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; }
-    .obj-track { height: 6px; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; }
+    .obj-track { height: 5px; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; }
     .obj-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--ok), var(--gold)); }
     .boss-card {
-      background: rgba(36, 12, 20, 0.94); border: 1px solid var(--danger);
-      border-radius: 12px; padding: 7px 12px; display: flex; flex-direction: column; gap: 4px;
+      background: rgba(34, 10, 18, 0.94); border: 1px solid var(--danger);
+      border-radius: 12px; padding: 7px 11px; display: flex; flex-direction: column; gap: 4px;
     }
     .boss-card.hidden { display: none; }
-    .boss-track { height: 7px; background: rgba(255,255,255,.14); border-radius: 999px; overflow: hidden; }
+    .boss-track { height: 6px; background: rgba(255,255,255,.14); border-radius: 999px; overflow: hidden; }
     .boss-fill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--danger), var(--gold)); }
-    .ev-badge {
-      align-self: center; background: var(--panel); border: 1px solid var(--gold);
-      color: var(--gold); border-radius: 999px; padding: 4px 12px; font-size: 11px; font-weight: 800;
-      opacity: 0; transition: opacity .25s;
-    }
-    .ev-badge.show { opacity: 1; }
     .bottom-row { display: flex; justify-content: space-between; align-items: flex-end; }
     .hp-card {
-      background: var(--panel); border: 1px solid rgba(255,255,255,.14);
-      border-radius: 14px; padding: 9px 12px; min-width: 156px;
+      background: var(--panel); border: 1px solid rgba(255,255,255,.16);
+      border-radius: 14px; padding: 8px 12px; min-width: 152px;
     }
-    .hp-track { height: 8px; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .hp-track { height: 8px; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; margin-top: 5px; }
     .hp-fill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--danger), #fb923c); }
     #dashBtn {
       pointer-events: auto; width: 78px; height: 78px; border-radius: 50%;
-      border: 2px solid var(--accent); background: rgba(56,189,248,.22);
+      border: 2px solid var(--accent); background: rgba(56,189,248,.24);
       color: var(--ink); font-weight: 900; font-size: 13px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
-    #dashBtn.ready { background: rgba(56,189,248,.38); box-shadow: 0 0 22px rgba(56,189,248,.35); }
+    #joyRing {
+      position: absolute; width: 104px; height: 104px; border-radius: 50%;
+      border: 2px solid rgba(56,189,248,.45); background: rgba(56,189,248,.08);
+      transform: translate(-50%, -50%); pointer-events: none; display: none;
+    }
+    #joyKnob {
+      position: absolute; width: 42px; height: 42px; border-radius: 50%;
+      background: rgba(56,189,248,.75); box-shadow: 0 0 18px rgba(56,189,248,.6);
+      transform: translate(-50%, -50%); pointer-events: none; display: none;
+    }
 
     .screen {
-      position: absolute; inset: 0; background: rgba(9,12,18,.92); backdrop-filter: blur(10px);
-      display: flex; flex-direction: column; padding: 16px; gap: 10px; overflow-y: auto;
+      position: absolute; inset: 0; background: rgba(8,11,17,.92); backdrop-filter: blur(10px);
+      display: flex; flex-direction: column; padding: 16px; gap: 9px; overflow-y: auto;
     }
     .screen.hidden { display: none; }
     .brand { display: flex; justify-content: space-between; align-items: center; }
     .brand h1 { margin: 0; font-size: 26px; letter-spacing: .12em; }
-    .brand .tag { font-size: 10px; font-weight: 800; color: var(--gold); letter-spacing: .14em; }
+    .tag { font-size: 10px; font-weight: 800; color: var(--gold); letter-spacing: .14em; }
     .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .tab {
       background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
       color: var(--muted); border-radius: 10px; padding: 9px 6px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
-    .tab.active { background: rgba(56,189,248,.18); border-color: var(--accent); color: var(--ink); }
+    .tab.active { background: rgba(56,189,248,.2); border-color: var(--accent); color: var(--ink); }
     .section-title { font-size: 11px; font-weight: 800; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
@@ -98,7 +101,7 @@
       background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12);
       border-radius: 12px; padding: 9px 10px; color: var(--ink); text-align: left; cursor: pointer;
     }
-    .card.active { border-color: var(--accent); background: rgba(56,189,248,.14); }
+    .card.active { border-color: var(--accent); background: rgba(56,189,248,.16); }
     .card .t { font-size: 12px; font-weight: 800; }
     .card .d { font-size: 10px; color: var(--muted); margin-top: 2px; }
     .upg-row {
@@ -107,20 +110,20 @@
       border-radius: 12px; padding: 11px 12px;
     }
     .upg-btn {
-      background: var(--gold); color: #111827; border: none; border-radius: 9px;
-      padding: 8px 12px; font-size: 11px; font-weight: 900; cursor: pointer; white-space: nowrap;
+      background: var(--gold); color: #0f172a; border: none; border-radius: 9px;
+      padding: 8px 12px; font-size: 11px; font-weight: 900; cursor: pointer;
     }
-    .upg-btn:disabled { opacity: .35; cursor: not-allowed; }
+    .upg-btn:disabled { opacity: .35; }
     .cta {
-      margin-top: auto; background: var(--accent); color: #071018; border: none;
-      border-radius: 13px; padding: 13px; font-size: 14px; font-weight: 900; letter-spacing: .06em; cursor: pointer;
+      margin-top: auto; background: var(--accent); color: #051018; border: none;
+      border-radius: 13px; padding: 13px; font-size: 14px; font-weight: 900; cursor: pointer;
     }
     .cta.secondary { background: rgba(255,255,255,.1); color: var(--ink); border: 1px solid rgba(255,255,255,.16); margin-top: 0; }
     .toast {
       position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-      background: #111827; border: 1px solid var(--gold); color: var(--gold);
+      background: #0f172a; border: 1px solid var(--gold); color: var(--gold);
       padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 800;
-      opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 50;
+      opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 60;
     }
     .toast.show { opacity: 1; }
   </style>
@@ -128,6 +131,8 @@
 <body>
   <div id="app">
     <canvas id="view3d"></canvas>
+    <div id="joyRing"></div>
+    <div id="joyKnob"></div>
 
     <div class="hud hidden" id="hud">
       <div class="top-stack">
@@ -140,67 +145,49 @@
           <button class="chip" id="menuBtn">MENU</button>
         </div>
         <div class="obj-card">
-          <div class="obj-row">
-            <span id="objTitle">OBJECTIF</span>
-            <span id="objPct" style="color:var(--gold)">0%</span>
-          </div>
+          <div class="obj-row"><span id="objTitle">OBJECTIF</span><span id="objPct" style="color:var(--gold)">0%</span></div>
           <div class="obj-track"><div class="obj-fill" id="objFill"></div></div>
         </div>
         <div class="boss-card hidden" id="bossCard">
-          <div class="obj-row">
-            <span id="bossName" style="color:var(--gold)">GARDIEN</span>
-            <span id="bossHpTxt">100%</span>
-          </div>
+          <div class="obj-row"><span id="bossName" style="color:var(--gold)">GARDIEN</span><span id="bossHpTxt">100%</span></div>
           <div class="boss-track"><div class="boss-fill" id="bossFill"></div></div>
         </div>
-        <div class="ev-badge" id="evBadge">ÉVÉNEMENT</div>
       </div>
       <div class="bottom-row">
         <div class="hp-card">
-          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800">
-            <span>COQUE</span><span id="hpText">100/100</span>
-          </div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800"><span>COQUE</span><span id="hpText">100/100</span></div>
           <div class="hp-track"><div class="hp-fill" id="hpFill"></div></div>
         </div>
-        <button id="dashBtn" class="ready">DASH<span id="dashTxt" style="font-size:10px">PRÊT</span></button>
+        <button id="dashBtn">DASH<span id="dashTxt" style="font-size:10px">PRÊT</span></button>
       </div>
     </div>
 
     <div class="screen" id="menuScreen">
       <div class="brand">
-        <div>
-          <div class="tag">3D TACTICAL RUNNER • 6 GARDIENS</div>
-          <h1>ARCZERO</h1>
-        </div>
+        <div><div class="tag">3D TEXTURÉ • 6 MONDES & GARDIENS</div><h1>ARCZERO</h1></div>
         <div class="chip" id="shardsMenu" style="border-color:var(--gold);color:var(--gold)">0 ÉCLATS</div>
       </div>
-
       <div class="tabs">
         <button class="tab active" data-tab="play">MISSION</button>
         <button class="tab" data-tab="loadout">ARMES & SKINS</button>
         <button class="tab" data-tab="shop">ATELIER</button>
       </div>
-
-      <div id="tabPlay" style="display:flex;flex-direction:column;gap:9px">
+      <div id="tabPlay" style="display:flex;flex-direction:column;gap:8px">
         <div class="section-title">Objectif</div>
         <div class="grid-3" id="modeCards"></div>
-        <div class="section-title">6 Mondes & Gardiens 3D</div>
+        <div class="section-title">6 Mondes</div>
         <div class="grid-2" id="worldCards"></div>
-        <div class="chip" id="recordChip" style="align-self:center">RECORD : 00:00 • 0 PTS</div>
       </div>
-
-      <div id="tabLoadout" class="hidden" style="display:flex;flex-direction:column;gap:9px">
-        <div class="section-title">Arme 3D montée sur la tourelle</div>
+      <div id="tabLoadout" class="hidden" style="display:flex;flex-direction:column;gap:8px">
+        <div class="section-title">Arme 3D</div>
         <div class="grid-3" id="weaponCards"></div>
-        <div class="section-title">Châssis & Fêtes</div>
+        <div class="section-title">Châssis</div>
         <div class="grid-3" id="skinCards"></div>
       </div>
-
       <div id="tabShop" class="hidden" style="display:flex;flex-direction:column;gap:8px">
         <div class="section-title">Améliorations permanentes</div>
         <div id="shopRows" style="display:flex;flex-direction:column;gap:8px"></div>
       </div>
-
       <button class="cta" id="launchBtn">LANCER EN 3D</button>
     </div>
 
@@ -221,179 +208,187 @@
       purge:  { id: 'purge',  name: 'Purge',  sub: '3 Verrous+Sas' },
       convoy: { id: 'convoy', name: 'Convoi', sub: 'Escorte Noyau' }
     };
-
     const WORLDS = {
-      foundry:     { id: 'foundry',     name: 'Fonderie',          bossName: 'HAUT-FOURNEAU',  mode: 'purge',  bg: 0x171412, fog: 0x171412, floor: 0x26211e, line: 0xd97706, accent: 0xf59e0b, mult: 1.0,  events: ['scories', 'frostfall'] },
-      cryo:        { id: 'cryo',        name: 'Cryo-Quai',         bossName: 'BRISE-GLACE',    mode: 'convoy', bg: 0x0d1b26, fog: 0x0d1b26, floor: 0x173142, line: 0x38bdf8, accent: 0x7dd3fc, mult: 1.1,  events: ['frostfall', 'magnet'] },
-      reactor:     { id: 'reactor',     name: 'Réacteur Rouge',    bossName: 'NOYAU CRITIQUE', mode: 'purge',  bg: 0x1f0f14, fog: 0x1f0f14, floor: 0x331820, line: 0xf43f5e, accent: 0xfb7185, mult: 1.35, events: ['blackout', 'scories'] },
-      rift:        { id: 'rift',        name: 'Faille Zéro',       bossName: 'ARCHITECTE',     mode: 'convoy', bg: 0x111229, fog: 0x111229, floor: 0x1d2042, line: 0x818cf8, accent: 0xa5b4fc, mult: 1.25, events: ['magnet', 'blackout'] },
-      undercity:   { id: 'undercity',   name: 'Cité Souterraine',  bossName: 'FOREUSE MK-IV',  mode: 'purge',  bg: 0x121618, fog: 0x121618, floor: 0x21282c, line: 0x94a3b8, accent: 0xcbd5e1, mult: 1.2,  events: ['seismic', 'blackout'] },
-      observatory: { id: 'observatory', name: 'Observatoire Nord', bossName: 'ASTROLABE',      mode: 'convoy', bg: 0x101924, fog: 0x101924, floor: 0x1d2c3d, line: 0xfbbf24, accent: 0xfde047, mult: 1.3,  events: ['frostfall', 'seismic'] }
+      foundry:     { id: 'foundry',     name: 'Fonderie',          boss: 'HAUT-FOURNEAU',  mode: 'purge',  base: '#2b241f', line: '#f59e0b', fog: 0x1b1512, rim: 0xf59e0b, mult: 1.0 },
+      cryo:        { id: 'cryo',        name: 'Cryo-Quai',         boss: 'BRISE-GLACE',    mode: 'convoy', base: '#152938', line: '#38bdf8', fog: 0x0d1b26, rim: 0x38bdf8, mult: 1.1 },
+      reactor:     { id: 'reactor',     name: 'Réacteur Rouge',    boss: 'NOYAU CRITIQUE', mode: 'purge',  base: '#33161e', line: '#fb7185', fog: 0x1f0d13, rim: 0xf43f5e, mult: 1.35 },
+      rift:        { id: 'rift',        name: 'Faille Zéro',       boss: 'ARCHITECTE',     mode: 'convoy', base: '#1a1d3d', line: '#a5b4fc', fog: 0x101228, rim: 0x818cf8, mult: 1.25 },
+      undercity:   { id: 'undercity',   name: 'Cité Souterraine',  boss: 'FOREUSE MK-IV',  mode: 'purge',  base: '#1f2529', line: '#cbd5e1', fog: 0x121619, rim: 0x94a3b8, mult: 1.2 },
+      observatory: { id: 'observatory', name: 'Observatoire Nord', boss: 'ASTROLABE',      mode: 'convoy', base: '#1c2a3a', line: '#fde047', fog: 0x101824, rim: 0xfbbf24, mult: 1.3 }
     };
-
     const WEAPONS = {
-      arc:     { id: 'arc',     name: 'Canon Arc',    sub: 'Cadence stable', rate: 0.28, dmg: 22, color: 0x38bdf8, spread: 1 },
-      tri:     { id: 'tri',     name: 'Triple Fuseau',sub: 'Éventail 3 tirs', rate: 0.42, dmg: 14, color: 0xfbbf24, spread: 3 },
-      plasma:  { id: 'plasma',  name: 'Lance-Plasma', sub: 'Gros impact',     rate: 0.55, dmg: 44, color: 0xf43f5e, spread: 1 }
+      arc:    { id: 'arc',    name: 'Canon Arc',     sub: 'Rayon bleu',  rate: 0.24, dmg: 24, color: 0x38bdf8, spread: 1 },
+      tri:    { id: 'tri',    name: 'Triple Fuseau', sub: '3 faisceaux', rate: 0.36, dmg: 16, color: 0xfbbf24, spread: 3 },
+      plasma: { id: 'plasma', name: 'Lance-Plasma',  sub: 'Impact lourd',rate: 0.48, dmg: 48, color: 0xf43f5e, spread: 1 }
     };
-
     const SKINS = {
       sapin: { id: 'sapin', name: '🎄 Sapin', body: 0x10b981, trim: 0xfbbf24 },
       lutin: { id: 'lutin', name: '🧝 Lutin', body: 0x38bdf8, trim: 0xf43f5e },
       renne: { id: 'renne', name: '🦌 Renne', body: 0xb45309, trim: 0xf8fafc }
     };
 
-    const EVENTS = {
-      frostfall: { text: 'FROSTFALL & 2027 • CADEAUX', color: '#38bdf8' },
-      scories:   { text: 'COULÉE DE SCORIES • ZONES CHAUDES', color: '#f59e0b' },
-      magnet:    { text: 'TEMPÊTE MAGNÉTIQUE • ATTRACTION', color: '#818cf8' },
-      blackout:  { text: 'BLACKOUT RELAIS • CADENCE X1.35', color: '#f43f5e' },
-      seismic:   { text: 'ONDE SISMIQUE • CHOC RADIAL', color: '#fbbf24' }
-    };
-
-    const SAVE_KEY = 'arczero_3d_save_v1';
+    const SAVE_KEY = 'arczero_3d_v8_save';
     const save = JSON.parse(localStorage.getItem(SAVE_KEY) || JSON.stringify({
       mode: 'auto', world: 'cryo', weapon: 'arc', skin: 'sapin',
-      shards: 40, bestTime: 0, bestScore: 0,
-      upgrades: { hp: 0, loop: 0, fire: 0 }
+      shards: 50, bestTime: 0, bestScore: 0, upgrades: { hp: 0, loop: 0, fire: 0 }
     }));
     const persist = () => localStorage.setItem(SAVE_KEY, JSON.stringify(save));
 
+    // Textures procédurales (dalles rivetées + relief)
+    function makeFloorTexture(baseHex, lineHex) {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+      const g = c.getContext('2d');
+      g.fillStyle = baseHex; g.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 2400; i++) {
+        g.fillStyle = i % 2 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.08)';
+        g.fillRect((i * 97) % 512, (i * 193) % 512, 3, 3);
+      }
+      g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 4;
+      for (let p = 0; p <= 512; p += 128) {
+        g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 512); g.stroke();
+        g.beginPath(); g.moveTo(0, p); g.lineTo(512, p); g.stroke();
+      }
+      g.strokeStyle = lineHex; g.globalAlpha = 0.25; g.lineWidth = 2;
+      g.strokeRect(10, 10, 108, 108);
+      g.globalAlpha = 0.7; g.fillStyle = lineHex;
+      for (let x = 16; x < 512; x += 64) for (let y = 16; y < 512; y += 64) g.fillRect(x, y, 3, 3);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(16, 16);
+      return tex;
+    }
+
+    function makeCarbonTexture() {
+      const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+      const g = c.getContext('2d');
+      g.fillStyle = '#1e293b'; g.fillRect(0, 0, 128, 128);
+      g.fillStyle = '#334155';
+      for (let y = 0; y < 128; y += 8) for (let x = 0; x < 128; x += 8) {
+        if ((x + y) % 16 === 0) g.fillRect(x, y, 6, 6);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2, 2);
+      return tex;
+    }
+    const carbonTex = makeCarbonTexture();
+
     const toastEl = document.getElementById('toast');
     let toastTimer = 0;
-    function toast(msg) {
-      toastEl.textContent = msg; toastEl.classList.add('show');
-      clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1400);
-    }
+    const toast = (m) => { toastEl.textContent = m; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1400); };
 
     const canvas = document.getElementById('view3d');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = true;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.25;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(48, 460 / 920, 0.5, 180);
-    camera.position.set(0, 26, 24);
+    const camera = new THREE.PerspectiveCamera(42, 460 / 920, 0.5, 180);
 
-    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.15));
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.8);
-    dirLight.position.set(16, 30, 14);
-    dirLight.castShadow = true;
-    scene.add(dirLight);
+    const hemi = new THREE.HemisphereLight(0xf1f5f9, 0x0f172a, 1.35);
+    scene.add(hemi);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+    keyLight.castShadow = true; keyLight.shadow.mapSize.set(1024, 1024);
+    scene.add(keyLight);
+    const rimLight = new THREE.PointLight(0x38bdf8, 14, 28);
+    scene.add(rimLight);
 
-    const floorMat = new THREE.MeshStandardMaterial({ color: 0x173142, roughness: 0.85, metalness: 0.15 });
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), floorMat);
+    const floorMat = new THREE.MeshStandardMaterial({ roughness: 0.65, metalness: 0.35 });
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(180, 180), floorMat);
     floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
     scene.add(floor);
-    const grid = new THREE.GridHelper(160, 40, 0x38bdf8, 0x1e293b);
-    grid.position.y = 0.03; scene.add(grid);
 
-    const worldGroup = new THREE.Group();
-    scene.add(worldGroup);
-    function rebuildWorldProps(w) {
+    const worldGroup = new THREE.Group(); scene.add(worldGroup);
+    function rebuildWorld(w) {
       while (worldGroup.children.length) worldGroup.remove(worldGroup.children[0]);
-      scene.background = new THREE.Color(w.bg);
-      scene.fog = new THREE.FogExp2(w.fog, 0.015);
-      floorMat.color.setHex(w.floor);
-      grid.material.color.setHex(w.line);
+      scene.background = new THREE.Color(w.fog);
+      scene.fog = new THREE.FogExp2(w.fog, 0.018);
+      if (floorMat.map) floorMat.map.dispose();
+      floorMat.map = makeFloorTexture(w.base, w.line); floorMat.needsUpdate = true;
+      rimLight.color.setHex(w.rim);
 
-      for (let i = 0; i < 26; i++) {
-        const a = (i / 26) * Math.PI * 2 + (i % 3) * 0.2;
-        const r = 16 + ((i * 19) % 44);
+      for (let i = 0; i < 32; i++) {
+        const a = (i / 32) * Math.PI * 2 + (i % 4) * 0.18;
+        const r = 14 + ((i * 23) % 46);
         const x = Math.cos(a) * r, z = Math.sin(a) * r;
-        let mesh;
-        if (w.id === 'cryo' || w.id === 'observatory') {
-          mesh = new THREE.Mesh(new THREE.ConeGeometry(1.7, 5.2, 6), new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.6 }));
-          mesh.position.set(x, 2.6, z);
-          const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.45), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
-          star.position.y = 3.0; mesh.add(star);
-        } else if (w.id === 'foundry' || w.id === 'reactor') {
-          mesh = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.8, 6.5, 10), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6, roughness: 0.35 }));
-          mesh.position.set(x, 3.25, z);
-        } else {
-          mesh = new THREE.Mesh(new THREE.OctahedronGeometry(2.1), new THREE.MeshStandardMaterial({ color: w.accent, wireframe: true }));
-          mesh.position.set(x, 2.5, z);
-        }
-        mesh.castShadow = true; worldGroup.add(mesh);
+        const grp = new THREE.Group(); grp.position.set(x, 0, z);
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.9, 1.1, 8), new THREE.MeshStandardMaterial({ map: carbonTex, roughness: 0.45, metalness: 0.6 }));
+        base.position.y = 0.55; grp.add(base);
+        const col = new THREE.Mesh(
+          w.id === 'cryo' || w.id === 'observatory'
+            ? new THREE.ConeGeometry(1.4, 5.2, 6)
+            : new THREE.BoxGeometry(1.7, 5.6, 1.7),
+          new THREE.MeshStandardMaterial({ color: w.id === 'cryo' ? 0x0f766e : 0x334155, map: carbonTex, metalness: 0.55, roughness: 0.35 })
+        );
+        col.position.y = 3.6; grp.add(col);
+        const beacon = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.35, 1.9), new THREE.MeshBasicMaterial({ color: w.rim }));
+        beacon.position.y = 5.4; grp.add(beacon);
+        grp.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+        worldGroup.add(grp);
       }
     }
 
+    // Robot 3D détaillé + halo au sol
     const playerRig = new THREE.Group();
-    const hullMat = new THREE.MeshStandardMaterial({ color: 0x10b981, metalness: 0.45, roughness: 0.35 });
-    const trimMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0x451a03, roughness: 0.3 });
-    const hull = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.1, 2.2), hullMat);
-    hull.position.y = 0.85; hull.castShadow = true; playerRig.add(hull);
+    const halo = new THREE.Mesh(new THREE.RingGeometry(1.6, 2.05, 32), new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide }));
+    halo.rotation.x = -Math.PI / 2; halo.position.y = 0.06; playerRig.add(halo);
+    const hullMat = new THREE.MeshStandardMaterial({ color: 0x10b981, map: carbonTex, metalness: 0.6, roughness: 0.3 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0x78350f, metalness: 0.7, roughness: 0.25 });
+    const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.0, 2.5), hullMat); chassis.position.y = 0.85; chassis.castShadow = true; playerRig.add(chassis);
+    const treadL = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.7, 2.7), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 })); treadL.position.set(-1.15, 0.45, 0); playerRig.add(treadL);
+    const treadR = treadL.clone(); treadR.position.x = 1.15; playerRig.add(treadR);
     const turret = new THREE.Group(); turret.position.y = 1.55;
-    turret.add(new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.9, 0.6, 12), trimMat));
-    const gunMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.7, roughness: 0.25 });
-    const barrelL = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.26, 1.8), gunMat); barrelL.position.set(-0.35, 0.05, 1.1);
-    const barrelR = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.26, 1.8), gunMat); barrelR.position.set(0.35, 0.05, 1.1);
-    turret.add(barrelL, barrelR); playerRig.add(turret); scene.add(playerRig);
+    turret.add(new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.0, 0.65, 12), trimMat));
+    const gunMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.4, metalness: 0.8, roughness: 0.2 });
+    const bL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, 2.3), gunMat); bL.position.set(-0.42, 0.05, 1.35);
+    const bR = bL.clone(); bR.position.x = 0.42;
+    turret.add(bL, bR); playerRig.add(turret); scene.add(playerRig);
 
-    function applyLoadoutVisuals() {
+    function applyVisuals() {
       const sk = SKINS[save.skin] || SKINS.sapin;
       const wp = WEAPONS[save.weapon] || WEAPONS.arc;
-      hullMat.color.setHex(sk.body); trimMat.color.setHex(sk.trim); gunMat.color.setHex(wp.color);
+      hullMat.color.setHex(sk.body); trimMat.color.setHex(sk.trim); halo.material.color.setHex(sk.trim);
+      gunMat.color.setHex(wp.color); gunMat.emissive.setHex(wp.color);
     }
 
-    function buildGuardianMesh(worldId) {
+    function buildGuardian(worldId) {
       const g = new THREE.Group();
-      const accent = WORLDS[worldId].accent;
-      const matBody = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65, roughness: 0.3 });
-      const matGlow = new THREE.MeshStandardMaterial({ color: accent, emissive: accent, emissiveIntensity: 0.35 });
-
-      if (worldId === 'foundry') {
-        const core = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.6, 4.2, 10), matBody);
-        core.position.y = 2.1; g.add(core);
-        for (let i = 0; i < 3; i++) {
-          const ch = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 2.2, 8), matGlow);
-          const a = (i / 3) * Math.PI * 2;
-          ch.position.set(Math.cos(a) * 1.6, 4.2, Math.sin(a) * 1.6); g.add(ch);
-        }
-      } else if (worldId === 'cryo') {
-        const prism = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 1.6, 4.5, 6), new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.2, metalness: 0.4 }));
-        prism.position.y = 2.2; g.add(prism);
-        const fin = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.5, 1.1), matGlow); fin.position.y = 2.4; g.add(fin);
-      } else if (worldId === 'reactor') {
-        const orb = new THREE.Mesh(new THREE.SphereGeometry(2.2, 16, 16), new THREE.MeshStandardMaterial({ color: 0x991b1b, emissive: 0xf43f5e, emissiveIntensity: 0.5 }));
-        orb.position.y = 2.4; g.add(orb);
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.25, 10, 32), matGlow);
-        ring.rotation.x = Math.PI / 2; ring.position.y = 2.4; g.add(ring);
-      } else if (worldId === 'rift') {
-        const poly = new THREE.Mesh(new THREE.OctahedronGeometry(2.7, 1), new THREE.MeshStandardMaterial({ color: 0x4f46e5, wireframe: true }));
-        poly.position.y = 2.6; g.add(poly);
-        const sat = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 1.1), matGlow); sat.position.set(3.8, 2.6, 0); g.add(sat);
-      } else if (worldId === 'undercity') {
-        const base = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.0, 4.2), matBody); base.position.y = 1.0; g.add(base);
-        const drill = new THREE.Mesh(new THREE.ConeGeometry(2.2, 4.4, 8), matGlow); drill.rotation.x = Math.PI / 2; drill.position.set(0, 2.0, 3.1); g.add(drill);
-      } else {
-        const dome = new THREE.Mesh(new THREE.SphereGeometry(2.3, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), matBody);
-        dome.position.y = 1.4; g.add(dome);
-        const r1 = new THREE.Mesh(new THREE.TorusGeometry(3.5, 0.2, 8, 32), matGlow); r1.position.y = 2.4; g.add(r1);
-        const r2 = new THREE.Mesh(new THREE.TorusGeometry(4.1, 0.16, 8, 32), matGlow); r2.rotation.y = Math.PI / 2; r2.position.y = 2.4; g.add(r2);
-      }
-      g.traverse(obj => { if (obj.isMesh) obj.castShadow = true; });
+      const rim = WORLDS[worldId].rim;
+      const armor = new THREE.MeshStandardMaterial({ color: 0x1e293b, map: carbonTex, metalness: 0.75, roughness: 0.28 });
+      const glow = new THREE.MeshStandardMaterial({ color: rim, emissive: rim, emissiveIntensity: 0.65 });
+      const ring = new THREE.Mesh(new THREE.RingGeometry(3.8, 4.4, 36), new THREE.MeshBasicMaterial({ color: rim, side: THREE.DoubleSide }));
+      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.08; g.add(ring);
+      const core = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.8, 4.6, 10), armor); core.position.y = 2.3; g.add(core);
+      const crown = new THREE.Mesh(new THREE.TorusGeometry(3.1, 0.32, 10, 28), glow); crown.rotation.x = Math.PI / 2; crown.position.y = 3.2; g.add(crown);
+      g.traverse(o => { if (o.isMesh) o.castShadow = true; });
       return g;
     }
 
     const entityGroup = new THREE.Group(); scene.add(entityGroup);
     let mode = 'menu', endless = false, time = 0, score = 0;
-    let activeMission = 'purge', activeEvent = null, eventTimer = 14, eventLeft = 0, freezeCorr = 0;
-    let locks = [], extract = null, convoy = null, boss = null, bossSpawned = false;
-    let enemies = [], shots = [], enemyShots = [], gems = [], gifts = [], pylons = [], blades = [];
-    let spawnAcc = 0, shake = 0;
+    let activeMission = 'purge', locks = [], extract = null, convoy = null, boss = null, bossSpawned = false, freezeCorr = 0;
+    let enemies = [], shots = [], eShots = [], gems = [], pylons = [], blades = [], sparks = [], spawnAcc = 0, shake = 0, recoil = 0;
 
     const player = { x: 0, z: 0, vx: 0, vz: 0, aim: 0, hp: 100, maxHp: 100, xp: 0, xpNext: 35, level: 1, fireTimer: 0, dashCd: 0, dashTimer: 0, dashDir: new THREE.Vector2(0, 1) };
 
     function clearEntities() {
       while (entityGroup.children.length) entityGroup.remove(entityGroup.children[0]);
-      enemies = []; shots = []; enemyShots = []; gems = []; gifts = []; pylons = []; blades = []; boss = null;
+      enemies = []; shots = []; eShots = []; gems = []; pylons = []; blades = []; sparks = []; boss = null;
       document.getElementById('bossCard').classList.add('hidden');
     }
 
-    function createRing(x, z, radius, color) {
-      const m = new THREE.Mesh(new THREE.RingGeometry(radius - 0.35, radius, 36), new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
-      m.rotation.x = -Math.PI / 2; m.position.set(x, 0.08, z); entityGroup.add(m); return m;
+    function createRing(x, z, r, color) {
+      const m = new THREE.Mesh(new THREE.RingGeometry(r - 0.5, r, 40), new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
+      m.rotation.x = -Math.PI / 2; m.position.set(x, 0.1, z); entityGroup.add(m); return m;
+    }
+
+    function spawnSparks(x, z, color, n = 10) {
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + Math.random() * 0.4, spd = 8 + Math.random() * 14;
+        const m = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.28), new THREE.MeshBasicMaterial({ color }));
+        m.position.set(x, 1.4, z); entityGroup.add(m);
+        sparks.push({ x, z, vx: Math.cos(a) * spd, vz: Math.sin(a) * spd, life: 0.35, mesh: m });
+      }
     }
 
     function setupMission(kind) {
@@ -401,47 +396,43 @@
       if (kind === 'purge') {
         locks = [0.4, 2.5, 4.6].map((a, i) => {
           const x = Math.cos(a) * 24, z = Math.sin(a) * 24;
-          return { id: i + 1, x, z, r: 5.5, progress: 0, done: false, mesh: createRing(x, z, 5.5, 0xfbbf24) };
+          return { id: i + 1, x, z, r: 5.8, progress: 0, done: false, mesh: createRing(x, z, 5.8, 0xfbbf24) };
         });
       } else {
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.2, 2.6), new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0x78350f }));
-        mesh.position.set(0, 1.2, -10); mesh.castShadow = true; entityGroup.add(mesh);
-        convoy = { x: 0, z: -10, tx: 46, tz: -10, r: 7.5, progress: 0, hp: 100, mesh };
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(3.0, 2.4, 3.0), new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0x92400e, metalness: 0.6 }));
+        mesh.position.set(0, 1.3, -10); mesh.castShadow = true; entityGroup.add(mesh);
+        convoy = { x: 0, z: -10, tx: 46, tz: -10, r: 7.8, progress: 0, hp: 100, mesh };
       }
     }
 
     function spawnGuardian() {
       const w = WORLDS[save.world];
-      const mesh = buildGuardianMesh(w.id);
-      const ang = Math.random() * Math.PI * 2;
-      const x = player.x + Math.cos(ang) * 22, z = player.z + Math.sin(ang) * 22;
+      const mesh = buildGuardian(w.id);
+      const a = Math.random() * Math.PI * 2, x = player.x + Math.cos(a) * 20, z = player.z + Math.sin(a) * 20;
       mesh.position.set(x, 0, z); entityGroup.add(mesh);
-      boss = { id: w.id, name: w.bossName, x, z, r: 3.0, hp: 900 + time * 8, maxHp: 900 + time * 8, spd: 5.2, atkTimer: 2.2, mesh };
+      boss = { name: w.boss, x, z, r: 3.2, hp: 900 + time * 8, maxHp: 900 + time * 8, spd: 5.4, atkTimer: 2.0, mesh };
       bossSpawned = true;
-      document.getElementById('bossName').textContent = `GARDIEN • ${w.bossName}`;
+      document.getElementById('bossName').textContent = `GARDIEN • ${w.boss}`;
       document.getElementById('bossCard').classList.remove('hidden');
-      toast(`GARDIEN : ${w.bossName}`);
+      toast(`GARDIEN : ${w.boss}`);
     }
 
     function startRun() {
       const w = WORLDS[save.world];
-      rebuildWorldProps(w); applyLoadoutVisuals(); clearEntities();
-      endless = false; time = 0; score = 0; activeEvent = null; eventTimer = 13; eventLeft = 0; freezeCorr = 0;
+      rebuildWorld(w); applyVisuals(); clearEntities();
+      endless = false; time = 0; score = 0; freezeCorr = 0;
       player.x = 0; player.z = 0; player.vx = 0; player.vz = 0;
       player.maxHp = 100 + save.upgrades.hp * 20; player.hp = player.maxHp;
       player.xp = 0; player.xpNext = 35; player.level = 1; player.fireTimer = 0; player.dashCd = 0; player.dashTimer = 0;
-
       for (let i = 0; i < 4; i++) {
-        const a = (i / 4) * Math.PI * 2;
-        const x = Math.cos(a) * 14, z = Math.sin(a) * 14;
-        const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.9, 3.4, 8), new THREE.MeshStandardMaterial({ color: w.accent, emissive: 0x111827 }));
-        mesh.position.set(x, 1.7, z); mesh.castShadow = true; entityGroup.add(mesh);
-        pylons.push({ x, z, pulse: 0, mesh });
+        const a = (i / 4) * Math.PI * 2, x = Math.cos(a) * 14, z = Math.sin(a) * 14;
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 1.0, 3.8, 8), new THREE.MeshStandardMaterial({ color: w.rim, emissive: w.rim, emissiveIntensity: 0.4 }));
+        m.position.set(x, 1.9, z); m.castShadow = true; entityGroup.add(m); pylons.push({ x, z, pulse: 0, mesh: m });
       }
-      const bladeCount = 2 + Math.floor(save.upgrades.loop / 2);
-      for (let i = 0; i < bladeCount; i++) {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.25, 1.6), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-        entityGroup.add(m); blades.push({ mesh: m, offset: (i / bladeCount) * Math.PI * 2 });
+      const nBlades = 2 + Math.floor(save.upgrades.loop / 2);
+      for (let i = 0; i < nBlades; i++) {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.28, 2.0), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+        entityGroup.add(m); blades.push({ mesh: m, offset: (i / nBlades) * Math.PI * 2 });
       }
       setupMission(save.mode === 'auto' ? w.mode : save.mode);
       mode = 'play';
@@ -451,364 +442,169 @@
     }
 
     function spawnEnemy() {
-      const a = Math.random() * Math.PI * 2, d = 28 + Math.random() * 10;
+      const a = Math.random() * Math.PI * 2, d = 24 + Math.random() * 8;
       const x = player.x + Math.cos(a) * d, z = player.z + Math.sin(a) * d;
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 1.4), new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0x3b0712 }));
-      mesh.position.set(x, 0.9, z); mesh.castShadow = true; entityGroup.add(mesh);
-      enemies.push({ x, z, r: 1.1, hp: 30 + time * 0.8, spd: 6.2 + Math.random() * 2, mesh });
+      const m = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.6, 1.6), new THREE.MeshStandardMaterial({ color: 0xf43f5e, map: carbonTex, emissive: 0x4c0519, metalness: 0.5 }));
+      m.position.set(x, 1.0, z); m.castShadow = true; entityGroup.add(m);
+      enemies.push({ x, z, r: 1.2, hp: 32 + time * 0.8, spd: 6.4 + Math.random() * 2, mesh: m });
     }
 
     function triggerLoop(px, pz) {
-      shake = 0.65;
-      enemies.forEach(e => { if (Math.hypot(e.x - px, e.z - pz) < 12) e.hp -= 75 * (1 + save.upgrades.loop * 0.25); });
-      if (boss && Math.hypot(boss.x - px, boss.z - pz) < 14) boss.hp -= 120 * (1 + save.upgrades.loop * 0.25);
+      shake = 0.7; spawnSparks(px, pz, 0xfbbf24, 18);
+      enemies.forEach(e => { if (Math.hypot(e.x - px, e.z - pz) < 12) e.hp -= 80 * (1 + save.upgrades.loop * 0.25); });
+      if (boss && Math.hypot(boss.x - px, boss.z - pz) < 14) boss.hp -= 130 * (1 + save.upgrades.loop * 0.25);
       if (activeMission === 'purge') locks.forEach(l => { if (!l.done) l.progress = Math.min(1, l.progress + 0.22); });
       if (convoy) convoy.progress = Math.min(1, convoy.progress + 0.08);
-      score += Math.round(180 * (1 + save.upgrades.loop * 0.25));
-      toast('BOUCLE FERMÉE !');
-    }
-
-    function openDraft() {
-      mode = 'draft';
-      const modal = document.getElementById('modalScreen');
-      document.getElementById('modalTag').textContent = `NIVEAU ${player.level}`;
-      document.getElementById('modalTitle').textContent = 'Choisis une amélioration';
-      const body = document.getElementById('modalBody'); body.innerHTML = '';
-      [
-        { t: 'Lame orbitale +1', d: 'Ajoute une lame autour du châssis.', fn: () => {
-          const m = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.25, 1.6), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-          entityGroup.add(m); blades.push({ mesh: m, offset: blades.length * 1.1 });
-        }},
-        { t: 'Réparation +45 PV', d: 'Restaure la coque en mission.', fn: () => { player.hp = Math.min(player.maxHp, player.hp + 45); } },
-        { t: 'Surcharge Objectif', d: 'Avance la mission de 15%.', fn: () => {
-          if (activeMission === 'purge') { const l = locks.find(x => !x.done); if (l) l.progress = Math.min(1, l.progress + 0.25); }
-          if (convoy) convoy.progress = Math.min(1, convoy.progress + 0.15);
-        }}
-      ].forEach(o => {
-        const b = document.createElement('button'); b.className = 'card';
-        b.innerHTML = `<div class="t">${o.t}</div><div class="d">${o.d}</div>`;
-        b.onclick = () => { o.fn(); modal.classList.add('hidden'); mode = 'play'; };
-        body.appendChild(b);
-      });
-      document.getElementById('modalActions').innerHTML = '';
-      modal.classList.remove('hidden');
+      score += Math.round(180 * (1 + save.upgrades.loop * 0.25)); toast('BOUCLE FERMÉE !');
     }
 
     function finishRun(win) {
-      mode = 'end';
-      const w = WORLDS[save.world];
+      mode = 'end'; const w = WORLDS[save.world];
       const earned = Math.max(5, Math.round((Math.floor(score / 120) + (win ? 35 : 0)) * w.mult));
       save.shards += earned; save.bestTime = Math.max(save.bestTime, time); save.bestScore = Math.max(save.bestScore, score); persist();
       const modal = document.getElementById('modalScreen');
       document.getElementById('modalTag').textContent = win ? 'SECTEUR VALIDÉ' : 'COQUE BRISÉE';
       document.getElementById('modalTitle').textContent = `${w.name} • +${earned} Éclats`;
-      document.getElementById('modalBody').innerHTML = `<div class="card"><div class="t">Temps ${fmtTime(time)} • Score ${score}</div><div class="d">Gardien : ${w.bossName}</div></div>`;
+      document.getElementById('modalBody').innerHTML = `<div class="card"><div class="t">Temps ${fmtTime(time)} • Score ${score}</div><div class="d">Gardien : ${w.boss}</div></div>`;
       const act = document.getElementById('modalActions'); act.innerHTML = '';
-      if (win) {
-        const ov = document.createElement('button'); ov.className = 'cta'; ov.textContent = 'SURCHARGE INFINIE';
-        ov.onclick = () => { endless = true; modal.classList.add('hidden'); mode = 'play'; };
-        act.appendChild(ov);
-      }
-      const re = document.createElement('button'); re.className = 'cta secondary'; re.textContent = 'RETOUR AU MENU';
-      re.onclick = () => { modal.classList.add('hidden'); showMenu(); };
-      act.appendChild(re);
+      if (win) { const ov = document.createElement('button'); ov.className = 'cta'; ov.textContent = 'SURCHARGE INFINIE'; ov.onclick = () => { endless = true; modal.classList.add('hidden'); mode = 'play'; }; act.appendChild(ov); }
+      const re = document.createElement('button'); re.className = 'cta secondary'; re.textContent = 'MENU'; re.onclick = () => { modal.classList.add('hidden'); showMenu(); }; act.appendChild(re);
       modal.classList.remove('hidden');
     }
 
-    function showMenu() {
-      mode = 'menu'; clearEntities();
-      document.getElementById('hud').classList.add('hidden');
-      document.getElementById('menuScreen').classList.remove('hidden');
-      rebuildWorldProps(WORLDS[save.world]); applyLoadoutVisuals(); renderMenu();
-    }
+    function showMenu() { mode = 'menu'; clearEntities(); document.getElementById('hud').classList.add('hidden'); document.getElementById('menuScreen').classList.remove('hidden'); rebuildWorld(WORLDS[save.world]); applyVisuals(); renderMenu(); }
 
+    // Joystick visible
+    const joyRing = document.getElementById('joyRing'), joyKnob = document.getElementById('joyKnob');
     let joy = { active: false, id: null, ox: 0, oy: 0, dx: 0, dz: 0 };
     const keys = {};
-    canvas.addEventListener('pointerdown', e => { if (mode === 'play') joy = { active: true, id: e.pointerId, ox: e.clientX, oy: e.clientY, dx: 0, dz: 0 }; });
+    canvas.addEventListener('pointerdown', e => {
+      if (mode !== 'play') return;
+      const r = canvas.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      joy = { active: true, id: e.pointerId, ox: x, oy: y, dx: 0, dz: 0 };
+      joyRing.style.display = joyKnob.style.display = 'block';
+      joyRing.style.left = joyKnob.style.left = `${x}px`; joyRing.style.top = joyKnob.style.top = `${y}px`;
+    });
     canvas.addEventListener('pointermove', e => {
       if (!joy.active || e.pointerId !== joy.id) return;
-      const dx = e.clientX - joy.ox, dy = e.clientY - joy.oy, max = 52, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / max);
+      const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      const dx = x - joy.ox, dy = y - joy.oy, max = 46, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / max);
       joy.dx = (dx / d) * k; joy.dz = (dy / d) * k;
+      joyKnob.style.left = `${joy.ox + joy.dx * max}px`; joyKnob.style.top = `${joy.oy + joy.dz * max}px`;
     });
-    canvas.addEventListener('pointerup', e => { if (e.pointerId === joy.id) { joy.active = false; joy.dx = 0; joy.dz = 0; } });
+    canvas.addEventListener('pointerup', e => { if (e.pointerId === joy.id) { joy.active = false; joy.dx = joy.dz = 0; joyRing.style.display = joyKnob.style.display = 'none'; } });
     addEventListener('keydown', e => keys[e.code] = true); addEventListener('keyup', e => keys[e.code] = false);
-    document.getElementById('dashBtn').onclick = () => {
-      if (mode !== 'play' || player.dashCd > 0) return;
-      player.dashTimer = 0.2; player.dashCd = 1.4;
-      const m = Math.hypot(joy.dx, joy.dz);
-      player.dashDir.set(m > 0.1 ? joy.dx / m : Math.sin(player.aim), m > 0.1 ? joy.dz / m : Math.cos(player.aim));
-    };
+    document.getElementById('dashBtn').onclick = () => { if (mode !== 'play' || player.dashCd > 0) return; player.dashTimer = 0.2; player.dashCd = 1.4; const m = Math.hypot(joy.dx, joy.dz); player.dashDir.set(m > 0.1 ? joy.dx / m : Math.sin(player.aim), m > 0.1 ? joy.dz / m : Math.cos(player.aim)); };
 
-    function fmtTime(s) {
-      const m = String(Math.floor(s / 60)).padStart(2, '0');
-      const sec = String(Math.floor(s % 60)).padStart(2, '0');
-      return `${m}:${sec}`;
-    }
+    function fmtTime(s) { return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`; }
 
     function update(dt) {
       if (mode !== 'play') { playerRig.rotation.y += dt * 0.45; return; }
       time += dt; freezeCorr = Math.max(0, freezeCorr - dt); player.dashCd = Math.max(0, player.dashCd - dt);
-
-      const evBadge = document.getElementById('evBadge');
-      if (eventLeft > 0) { eventLeft -= dt; if (eventLeft <= 0) { activeEvent = null; evBadge.classList.remove('show'); } }
-      else {
-        eventTimer -= dt;
-        if (eventTimer <= 0) {
-          eventTimer = 20; eventLeft = 9;
-          const pool = WORLDS[save.world].events;
-          activeEvent = pool[Math.floor(Math.random() * pool.length)];
-          const meta = EVENTS[activeEvent];
-          evBadge.textContent = meta.text; evBadge.style.borderColor = meta.color; evBadge.style.color = meta.color; evBadge.classList.add('show');
-          if (activeEvent === 'frostfall') {
-            for (let i = 0; i < 3; i++) {
-              const a = Math.random() * Math.PI * 2, d = 7 + Math.random() * 10;
-              const gx = player.x + Math.cos(a) * d, gz = player.z + Math.sin(a) * d;
-              const mesh = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 1.4), new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x064e3b }));
-              mesh.position.set(gx, 0.8, gz); entityGroup.add(mesh); gifts.push({ x: gx, z: gz, mesh });
-            }
-          } else if (activeEvent === 'seismic') {
-            shake = 0.7;
-            enemies.forEach(e => { if (Math.hypot(e.x - player.x, e.z - player.z) < 15) e.hp -= 40; });
-          }
-        }
-      }
+      recoil = Math.max(0, recoil - dt * 4);
+      bL.position.z = bR.position.z = 1.35 - recoil * 0.45;
 
       let kx = (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['KeyQ'] || keys['ArrowLeft'] ? 1 : 0);
       let kz = (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0) - (keys['KeyW'] || keys['KeyZ'] || keys['ArrowUp'] ? 1 : 0);
-      const km = Math.hypot(kx, kz);
-      const ix = km > 0 ? kx / km : joy.dx, iz = km > 0 ? kz / km : joy.dz;
-      if (player.dashTimer > 0) { player.dashTimer -= dt; player.x += player.dashDir.x * 28 * dt; player.z += player.dashDir.y * 28 * dt; }
-      else { player.vx += (ix * 11.5 - player.vx) * Math.min(1, dt * 8); player.vz += (iz * 11.5 - player.vz) * Math.min(1, dt * 8); player.x += player.vx * dt; player.z += player.vz * dt; }
+      const km = Math.hypot(kx, kz), ix = km > 0 ? kx / km : joy.dx, iz = km > 0 ? kz / km : joy.dz;
+      if (player.dashTimer > 0) { player.dashTimer -= dt; player.x += player.dashDir.x * 29 * dt; player.z += player.dashDir.y * 29 * dt; }
+      else { player.vx += (ix * 12 - player.vx) * Math.min(1, dt * 8); player.vz += (iz * 12 - player.vz) * Math.min(1, dt * 8); player.x += player.vx * dt; player.z += player.vz * dt; }
       playerRig.position.set(player.x, 0, player.z);
       if (Math.hypot(ix, iz) > 0.08) playerRig.rotation.y = Math.atan2(ix, iz);
+      rimLight.position.set(player.x, 5, player.z);
 
-      blades.forEach(b => {
-        const a = time * 3.2 + b.offset, bx = player.x + Math.cos(a) * 4.5, bz = player.z + Math.sin(a) * 4.5;
-        b.mesh.position.set(bx, 1.1, bz); b.mesh.rotation.y = -a;
-        enemies.forEach(e => { if (Math.hypot(e.x - bx, e.z - bz) < e.r + 0.9) e.hp -= 52 * dt; });
-        if (boss && Math.hypot(boss.x - bx, boss.z - bz) < boss.r + 1.2) boss.hp -= 65 * dt;
-      });
-      pylons.forEach(p => { p.pulse = Math.max(0, p.pulse - dt); if (Math.hypot(player.x - p.x, player.z - p.z) < 2.8 && p.pulse <= 0) { p.pulse = 3.5; triggerLoop(p.x, p.z); } });
+      blades.forEach(b => { const a = time * 3.4 + b.offset, bx = player.x + Math.cos(a) * 4.6, bz = player.z + Math.sin(a) * 4.6; b.mesh.position.set(bx, 1.1, bz); b.mesh.rotation.y = -a; enemies.forEach(e => { if (Math.hypot(e.x - bx, e.z - bz) < e.r + 1) e.hp -= 55 * dt; }); if (boss && Math.hypot(boss.x - bx, boss.z - bz) < boss.r + 1.2) boss.hp -= 68 * dt; });
+      pylons.forEach(p => { p.pulse = Math.max(0, p.pulse - dt); if (Math.hypot(player.x - p.x, player.z - p.z) < 2.9 && p.pulse <= 0) { p.pulse = 3.5; triggerLoop(p.x, p.z); } });
 
       let pct = 0, title = '';
       if (activeMission === 'purge') {
-        let done = 0;
-        locks.forEach(l => {
-          if (l.done) { done++; return; }
-          if (Math.hypot(player.x - l.x, player.z - l.z) < l.r) l.progress = Math.min(1, l.progress + dt * 0.22);
-          else if (freezeCorr <= 0) l.progress = Math.max(0, l.progress - dt * 0.04);
-          if (l.progress >= 1) { l.done = true; done++; score += 350; l.mesh.material.color.setHex(0x10b981); }
-        });
-        if (done === 3 && !extract) {
-          extract = { x: 0, z: 0, r: 6.5, progress: 0, mesh: createRing(0, 0, 6.5, 0x10b981) };
-          if (!bossSpawned) spawnGuardian();
-        }
-        if (extract) {
-          if (Math.hypot(player.x - extract.x, player.z - extract.z) < extract.r) extract.progress = Math.min(1, extract.progress + dt * 0.2);
-          pct = extract.progress * 100; title = `PURGE • EXTRACTION ${Math.round(pct)}%`;
-          if (extract.progress >= 1 && !endless) return finishRun(true);
-        } else { pct = (locks.reduce((s, l) => s + l.progress, 0) / 3) * 100; title = `PURGE • VERROUS ${done}/3`; }
+        let done = 0; locks.forEach(l => { if (l.done) { done++; return; } if (Math.hypot(player.x - l.x, player.z - l.z) < l.r) l.progress = Math.min(1, l.progress + dt * 0.22); else if (freezeCorr <= 0) l.progress = Math.max(0, l.progress - dt * 0.04); if (l.progress >= 1) { l.done = true; done++; score += 350; l.mesh.material.color.setHex(0x10b981); } });
+        if (done === 3 && !extract) { extract = { x: 0, z: 0, r: 6.5, progress: 0, mesh: createRing(0, 0, 6.5, 0x10b981) }; if (!bossSpawned) spawnGuardian(); }
+        if (extract) { if (Math.hypot(player.x - extract.x, player.z - extract.z) < extract.r) extract.progress = Math.min(1, extract.progress + dt * 0.2); pct = extract.progress * 100; title = `PURGE • EXTRACTION ${Math.round(pct)}%`; if (extract.progress >= 1 && !endless) return finishRun(true); }
+        else { pct = (locks.reduce((s, l) => s + l.progress, 0) / 3) * 100; title = `PURGE • VERROUS ${done}/3`; }
       } else if (convoy) {
-        if (Math.hypot(player.x - convoy.x, player.z - convoy.z) < convoy.r) {
-          const dx = convoy.tx - convoy.x, dz = convoy.tz - convoy.z, d = Math.hypot(dx, dz) || 1;
-          convoy.x += (dx / d) * 2.4 * dt; convoy.z += (dz / d) * 2.4 * dt;
-          convoy.progress = Math.min(1, convoy.progress + (2.4 * dt) / 46);
-          convoy.mesh.position.set(convoy.x, 1.2, convoy.z);
-        }
-        if (convoy.progress >= 0.55 && !bossSpawned) spawnGuardian();
+        if (Math.hypot(player.x - convoy.x, player.z - convoy.z) < convoy.r) { const dx = convoy.tx - convoy.x, dz = convoy.tz - convoy.z, d = Math.hypot(dx, dz) || 1; convoy.x += (dx / d) * 2.5 * dt; convoy.z += (dz / d) * 2.5 * dt; convoy.progress = Math.min(1, convoy.progress + (2.5 * dt) / 46); convoy.mesh.position.set(convoy.x, 1.3, convoy.z); }
+        if (convoy.progress >= 0.5 && !bossSpawned) spawnGuardian();
         enemies.forEach(e => { if (Math.hypot(e.x - convoy.x, e.z - convoy.z) < convoy.r) convoy.hp -= 7 * dt; });
         pct = convoy.progress * 100; title = `CONVOI • NOYAU ${Math.ceil(convoy.hp)}%`;
-        if (convoy.hp <= 0) return finishRun(false);
-        if (convoy.progress >= 1 && !endless) return finishRun(true);
+        if (convoy.hp <= 0) return finishRun(false); if (convoy.progress >= 1 && !endless) return finishRun(true);
       }
-      document.getElementById('objTitle').textContent = title;
-      document.getElementById('objPct').textContent = `${Math.round(pct)}%`;
-      document.getElementById('objFill').style.width = `${Math.min(100, pct)}%`;
+      document.getElementById('objTitle').textContent = title; document.getElementById('objPct').textContent = `${Math.round(pct)}%`; document.getElementById('objFill').style.width = `${Math.min(100, pct)}%`;
 
-      // Gardien 3D IA & salves
       if (boss) {
         const ang = Math.atan2(player.x - boss.x, player.z - boss.z);
-        const spdMul = boss.id === 'undercity' ? 1.35 : 0.85;
-        boss.x += Math.sin(ang) * boss.spd * spdMul * dt;
-        boss.z += Math.cos(ang) * boss.spd * spdMul * dt;
-        boss.mesh.position.set(boss.x, 0, boss.z);
-        boss.mesh.rotation.y += dt * (boss.id === 'rift' ? 2.4 : 1.1);
-
+        boss.x += Math.sin(ang) * boss.spd * dt; boss.z += Math.cos(ang) * boss.spd * dt;
+        boss.mesh.position.set(boss.x, 0, boss.z); boss.mesh.rotation.y += dt * 1.6;
         boss.atkTimer -= dt;
         if (boss.atkTimer <= 0) {
-          boss.atkTimer = boss.id === 'reactor' ? 1.5 : 2.3;
-          const count = boss.id === 'observatory' ? 8 : 5;
-          for (let i = 0; i < count; i++) {
-            const a = ang + (i - (count - 1) / 2) * 0.35;
-            const m = new THREE.Mesh(new THREE.SphereGeometry(0.36, 6, 6), new THREE.MeshBasicMaterial({ color: 0xfb7185 }));
-            m.position.set(boss.x, 2.0, boss.z); entityGroup.add(m);
-            enemyShots.push({ x: boss.x, z: boss.z, vx: Math.sin(a) * 16, vz: Math.cos(a) * 16, life: 2.2, mesh: m });
-          }
+          boss.atkTimer = 2.0;
+          for (let i = 0; i < 6; i++) { const a = ang + (i - 2.5) * 0.34; const m = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 1.4), new THREE.MeshBasicMaterial({ color: 0xfb7185 })); m.position.set(boss.x, 2.0, boss.z); m.rotation.y = a; entityGroup.add(m); eShots.push({ x: boss.x, z: boss.z, vx: Math.sin(a) * 17, vz: Math.cos(a) * 17, life: 2.2, mesh: m }); }
         }
-        const ratio = Math.max(0, boss.hp / boss.maxHp);
-        document.getElementById('bossFill').style.width = `${ratio * 100}%`;
-        document.getElementById('bossHpTxt').textContent = `${Math.ceil(ratio * 100)}%`;
-        if (boss.hp <= 0) {
-          entityGroup.remove(boss.mesh); score += 1200; boss = null;
-          document.getElementById('bossCard').classList.add('hidden');
-          toast('GARDIEN VAINCU !');
-        }
+        const ratio = Math.max(0, boss.hp / boss.maxHp); document.getElementById('bossFill').style.width = `${ratio * 100}%`; document.getElementById('bossHpTxt').textContent = `${Math.ceil(ratio * 100)}%`;
+        if (boss.hp <= 0) { spawnSparks(boss.x, boss.z, 0xfbbf24, 24); entityGroup.remove(boss.mesh); score += 1200; boss = null; document.getElementById('bossCard').classList.add('hidden'); toast('GARDIEN VAINCU !'); }
       }
 
       const wp = WEAPONS[save.weapon] || WEAPONS.arc;
       player.fireTimer -= dt;
       const targets = [...enemies, ...(boss ? [boss] : [])];
       if (player.fireTimer <= 0 && targets.length) {
-        player.fireTimer = wp.rate * (activeEvent === 'blackout' ? 0.72 : 1) * Math.max(0.55, 1 - save.upgrades.fire * 0.08);
-        const target = targets.reduce((a, b) => Math.hypot(a.x - player.x, a.z - player.z) < Math.hypot(b.x - player.x, b.z - player.z) ? a : b);
-        const baseAng = Math.atan2(target.x - player.x, target.z - player.z);
-        turret.rotation.y = baseAng - playerRig.rotation.y;
+        player.fireTimer = wp.rate * Math.max(0.55, 1 - save.upgrades.fire * 0.08);
+        const t = targets.reduce((a, b) => Math.hypot(a.x - player.x, a.z - player.z) < Math.hypot(b.x - player.x, b.z - player.z) ? a : b);
+        const base = Math.atan2(t.x - player.x, t.z - player.z); turret.rotation.y = base - playerRig.rotation.y; recoil = 1;
         (wp.spread === 3 ? [-0.22, 0, 0.22] : [0]).forEach(off => {
-          const ang = baseAng + off;
-          const m = new THREE.Mesh(new THREE.SphereGeometry(wp.id === 'plasma' ? 0.42 : 0.24, 6, 6), new THREE.MeshBasicMaterial({ color: wp.color }));
-          m.position.set(player.x, 1.5, player.z); entityGroup.add(m);
-          shots.push({ x: player.x, z: player.z, vx: Math.sin(ang) * 34, vz: Math.cos(ang) * 34, dmg: wp.dmg, life: 1.2, mesh: m });
+          const a = base + off, m = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, 2.2), new THREE.MeshBasicMaterial({ color: wp.color }));
+          m.position.set(player.x, 1.55, player.z); m.rotation.y = a; entityGroup.add(m);
+          shots.push({ x: player.x, z: player.z, vx: Math.sin(a) * 38, vz: Math.cos(a) * 38, dmg: wp.dmg, life: 1.1, mesh: m });
         });
       }
 
-      spawnAcc += dt;
-      while (spawnAcc >= Math.max(0.45, 1.25 - time * 0.008)) { spawnAcc -= Math.max(0.45, 1.25 - time * 0.008); spawnEnemy(); }
+      spawnAcc += dt; while (spawnAcc >= Math.max(0.45, 1.15 - time * 0.008)) { spawnAcc -= Math.max(0.45, 1.15 - time * 0.008); spawnEnemy(); }
 
-      shots = shots.filter(s => {
-        s.x += s.vx * dt; s.z += s.vz * dt; s.life -= dt; s.mesh.position.set(s.x, 1.5, s.z);
-        let hit = false;
-        for (const e of enemies) { if (Math.hypot(s.x - e.x, s.z - e.z) < e.r + 0.6) { e.hp -= s.dmg; hit = true; break; } }
-        if (!hit && boss && Math.hypot(s.x - boss.x, s.z - boss.z) < boss.r + 0.8) { boss.hp -= s.dmg; hit = true; }
-        if (hit || s.life <= 0) { entityGroup.remove(s.mesh); return false; }
-        return true;
-      });
+      shots = shots.filter(s => { s.x += s.vx * dt; s.z += s.vz * dt; s.life -= dt; s.mesh.position.set(s.x, 1.55, s.z); let hit = false; for (const e of enemies) { if (Math.hypot(s.x - e.x, s.z - e.z) < e.r + 0.7) { e.hp -= s.dmg; spawnSparks(e.x, e.z, wp.color, 5); hit = true; break; } } if (!hit && boss && Math.hypot(s.x - boss.x, s.z - boss.z) < boss.r + 0.8) { boss.hp -= s.dmg; spawnSparks(s.x, s.z, wp.color, 5); hit = true; } if (hit || s.life <= 0) { entityGroup.remove(s.mesh); return false; } return true; });
+      eShots = eShots.filter(s => { s.x += s.vx * dt; s.z += s.vz * dt; s.life -= dt; s.mesh.position.set(s.x, 1.4, s.z); if (Math.hypot(s.x - player.x, s.z - player.z) < 1.6 && player.dashTimer <= 0) { player.hp -= 16; shake = 0.35; entityGroup.remove(s.mesh); return false; } if (s.life <= 0) { entityGroup.remove(s.mesh); return false; } return true; });
+      enemies = enemies.filter(e => { const a = Math.atan2(player.x - e.x, player.z - e.z); e.x += Math.sin(a) * e.spd * dt; e.z += Math.cos(a) * e.spd * dt; e.mesh.position.set(e.x, 1.0, e.z); e.mesh.rotation.y += dt * 2.2; if (Math.hypot(e.x - player.x, e.z - player.z) < e.r + 1.5 && player.dashTimer <= 0) { player.hp -= 11 * dt; shake = 0.25; } if (e.hp <= 0) { spawnSparks(e.x, e.z, 0xf43f5e, 9); entityGroup.remove(e.mesh); score += 30; const gm = new THREE.Mesh(new THREE.OctahedronGeometry(0.5), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); gm.position.set(e.x, 0.8, e.z); entityGroup.add(gm); gems.push({ x: e.x, z: e.z, val: 12, mesh: gm }); return false; } return true; });
+      gems = gems.filter(g => { const d = Math.hypot(player.x - g.x, player.z - g.z); if (d < 12) { g.x += ((player.x - g.x) / (d || 1)) * 26 * dt; g.z += ((player.z - g.z) / (d || 1)) * 26 * dt; } g.mesh.position.set(g.x, 0.8, g.z); if (d < 1.9) { entityGroup.remove(g.mesh); player.xp += g.val; score += g.val; if (player.xp >= player.xpNext) { player.xp -= player.xpNext; player.xpNext = Math.round(player.xpNext * 1.35); player.level++; player.hp = Math.min(player.maxHp, player.hp + 25); toast(`NIVEAU ${player.level} • +25 PV`); } return false; } return true; });
+      sparks = sparks.filter(p => { p.x += p.vx * dt; p.z += p.vz * dt; p.life -= dt; p.mesh.position.set(p.x, 1.4, p.z); if (p.life <= 0) { entityGroup.remove(p.mesh); return false; } return true; });
 
-      enemyShots = enemyShots.filter(s => {
-        s.x += s.vx * dt; s.z += s.vz * dt; s.life -= dt; s.mesh.position.set(s.x, 1.4, s.z);
-        if (Math.hypot(s.x - player.x, s.z - player.z) < 1.5 && player.dashTimer <= 0) { player.hp -= 16; shake = 0.35; entityGroup.remove(s.mesh); return false; }
-        if (s.life <= 0) { entityGroup.remove(s.mesh); return false; }
-        return true;
-      });
-
-      enemies = enemies.filter(e => {
-        const ang = Math.atan2(player.x - e.x, player.z - e.z);
-        e.x += Math.sin(ang) * e.spd * dt; e.z += Math.cos(ang) * e.spd * dt;
-        e.mesh.position.set(e.x, 0.9, e.z); e.mesh.rotation.y += dt * 2;
-        if (Math.hypot(e.x - player.x, e.z - player.z) < e.r + 1.4 && player.dashTimer <= 0) { player.hp -= 11 * dt; shake = 0.25; }
-        if (e.hp <= 0) {
-          entityGroup.remove(e.mesh); score += 30;
-          const gm = new THREE.Mesh(new THREE.OctahedronGeometry(0.45), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-          gm.position.set(e.x, 0.7, e.z); entityGroup.add(gm); gems.push({ x: e.x, z: e.z, val: 12, mesh: gm });
-          return false;
-        }
-        return true;
-      });
-
-      gifts = gifts.filter(g => {
-        if (Math.hypot(player.x - g.x, player.z - g.z) < 2.6) {
-          entityGroup.remove(g.mesh); freezeCorr = 7; score += 220; toast('CADEAU : CORRUPTION GELÉE');
-          if (activeMission === 'purge') locks.forEach(l => { if (!l.done) l.progress = Math.min(1, l.progress + 0.22); });
-          if (convoy) convoy.hp = Math.min(100, convoy.hp + 25);
-          return false;
-        }
-        return true;
-      });
-
-      const magR = activeEvent === 'magnet' ? 24 : 11;
-      gems = gems.filter(g => {
-        const d = Math.hypot(player.x - g.x, player.z - g.z);
-        if (d < magR) { g.x += ((player.x - g.x) / (d || 1)) * 24 * dt; g.z += ((player.z - g.z) / (d || 1)) * 24 * dt; }
-        g.mesh.position.set(g.x, 0.7, g.z);
-        if (d < 1.8) { entityGroup.remove(g.mesh); player.xp += g.val; score += g.val; if (player.xp >= player.xpNext) { player.xp -= player.xpNext; player.xpNext = Math.round(player.xpNext * 1.35); player.level++; openDraft(); } return false; }
-        return true;
-      });
-
+      // Caméra tactique rapprochée
       shake = Math.max(0, shake - dt * 2.5);
-      camera.position.set(player.x + (Math.random() - 0.5) * shake, 24 + (Math.random() - 0.5) * shake, player.z + 22);
-      camera.lookAt(player.x, 0.8, player.z);
-      dirLight.position.set(player.x + 16, 30, player.z + 14); dirLight.target.position.set(player.x, 0, player.z); dirLight.target.updateMatrixWorld();
+      camera.position.set(player.x + (Math.random() - 0.5) * shake, 16.5 + (Math.random() - 0.5) * shake, player.z + 15.5);
+      camera.lookAt(player.x, 1.0, player.z);
+      keyLight.position.set(player.x + 14, 24, player.z + 12); keyLight.target.position.set(player.x, 0, player.z); keyLight.target.updateMatrixWorld();
 
       document.getElementById('xpFill').style.width = `${Math.min(100, (player.xp / player.xpNext) * 100)}%`;
       document.getElementById('hpFill').style.width = `${Math.max(0, (player.hp / player.maxHp) * 100)}%`;
       document.getElementById('hpText').textContent = `${Math.ceil(player.hp)}/${player.maxHp}`;
-      document.getElementById('timeChip').textContent = fmtTime(time);
-      document.getElementById('scoreChip').textContent = `${score} PTS`;
-      document.getElementById('shardsHud').textContent = `${save.shards} ÉCLATS`;
+      document.getElementById('timeChip').textContent = fmtTime(time); document.getElementById('scoreChip').textContent = `${score} PTS`; document.getElementById('shardsHud').textContent = `${save.shards} ÉCLATS`;
       document.getElementById('dashTxt').textContent = player.dashCd <= 0 ? 'PRÊT' : `${player.dashCd.toFixed(1)}s`;
-      document.getElementById('dashBtn').classList.toggle('ready', player.dashCd <= 0);
       if (player.hp <= 0) finishRun(false);
     }
 
     function renderMenu() {
       document.getElementById('shardsMenu').textContent = `${save.shards} ÉCLATS`;
-      document.getElementById('recordChip').textContent = `RECORD : ${fmtTime(save.bestTime)} • ${save.bestScore} PTS`;
-      const mc = document.getElementById('modeCards'); mc.innerHTML = '';
-      Object.values(MODES).forEach(m => {
-        const b = document.createElement('button'); b.className = 'card' + (save.mode === m.id ? ' active' : '');
-        b.innerHTML = `<div class="t">${m.name}</div><div class="d">${m.sub}</div>`;
-        b.onclick = () => { save.mode = m.id; persist(); renderMenu(); }; mc.appendChild(b);
-      });
-      const wc = document.getElementById('worldCards'); wc.innerHTML = '';
-      Object.values(WORLDS).forEach(w => {
-        const b = document.createElement('button'); b.className = 'card' + (save.world === w.id ? ' active' : '');
-        b.innerHTML = `<div class="t">${w.name}</div><div class="d">${w.bossName}</div>`;
-        b.onclick = () => { save.world = w.id; persist(); rebuildWorldProps(w); renderMenu(); }; wc.appendChild(b);
-      });
-      const wpc = document.getElementById('weaponCards'); wpc.innerHTML = '';
-      Object.values(WEAPONS).forEach(wp => {
-        const b = document.createElement('button'); b.className = 'card' + (save.weapon === wp.id ? ' active' : '');
-        b.innerHTML = `<div class="t">${wp.name}</div><div class="d">${wp.sub}</div>`;
-        b.onclick = () => { save.weapon = wp.id; persist(); applyLoadoutVisuals(); renderMenu(); }; wpc.appendChild(b);
-      });
-      const sc = document.getElementById('skinCards'); sc.innerHTML = '';
-      Object.values(SKINS).forEach(sk => {
-        const b = document.createElement('button'); b.className = 'card' + (save.skin === sk.id ? ' active' : '');
-        b.innerHTML = `<div class="t">${sk.name}</div><div class="d">Châssis 3D</div>`;
-        b.onclick = () => { save.skin = sk.id; persist(); applyLoadoutVisuals(); renderMenu(); }; sc.appendChild(b);
-      });
+      const fill = (id, dict, key, cb) => { const el = document.getElementById(id); el.innerHTML = ''; Object.values(dict).forEach(v => { const b = document.createElement('button'); b.className = 'card' + (save[key] === v.id ? ' active' : ''); b.innerHTML = `<div class="t">${v.name}</div><div class="d">${v.sub || v.boss || ''}</div>`; b.onclick = () => { save[key] = v.id; persist(); cb(); renderMenu(); }; el.appendChild(b); }); };
+      fill('modeCards', MODES, 'mode', () => {});
+      fill('worldCards', WORLDS, 'world', () => rebuildWorld(WORLDS[save.world]));
+      fill('weaponCards', WEAPONS, 'weapon', applyVisuals);
+      fill('skinCards', SKINS, 'skin', applyVisuals);
       const sr = document.getElementById('shopRows'); sr.innerHTML = '';
-      [
-        { k: 'hp', name: 'Coque Blindée', d: '+20 PV max en mission', base: 15 },
-        { k: 'loop', name: 'Bobine de Boucle', d: '+25% dégâts & lames', base: 20 },
-        { k: 'fire', name: 'Servo-Culasse', d: '-8% délai de tir', base: 18 }
-      ].forEach(u => {
+      [{ k: 'hp', name: 'Coque Blindée', d: '+20 PV max', base: 15 }, { k: 'loop', name: 'Bobine Boucle', d: '+25% dégâts', base: 20 }, { k: 'fire', name: 'Servo-Culasse', d: '-8% délai tir', base: 18 }].forEach(u => {
         const lv = save.upgrades[u.k] || 0, cost = u.base + lv * 12;
-        const row = document.createElement('div'); row.className = 'upg-row';
-        row.innerHTML = `<div><div class="t">${u.name} (Nv.${lv})</div><div class="d">${u.d}</div></div>`;
+        const row = document.createElement('div'); row.className = 'upg-row'; row.innerHTML = `<div><div class="t">${u.name} (Nv.${lv})</div><div class="d">${u.d}</div></div>`;
         const btn = document.createElement('button'); btn.className = 'upg-btn'; btn.textContent = `${cost} ÉCLATS`; btn.disabled = save.shards < cost;
         btn.onclick = () => { save.shards -= cost; save.upgrades[u.k] = lv + 1; persist(); toast(`${u.name} Nv.${lv + 1}`); renderMenu(); };
         row.appendChild(btn); sr.appendChild(row);
       });
     }
 
-    document.querySelectorAll('.tab').forEach(tab => {
-      tab.onclick = () => {
-        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); tab.classList.add('active');
-        const k = tab.dataset.tab;
-        document.getElementById('tabPlay').classList.toggle('hidden', k !== 'play');
-        document.getElementById('tabLoadout').classList.toggle('hidden', k !== 'loadout');
-        document.getElementById('tabShop').classList.toggle('hidden', k !== 'shop');
-      };
-    });
-    document.getElementById('launchBtn').onclick = startRun;
-    document.getElementById('menuBtn').onclick = showMenu;
-    document.getElementById('pauseBtn').onclick = () => {
-      if (mode !== 'play') return; mode = 'pause';
-      const modal = document.getElementById('modalScreen');
-      document.getElementById('modalTag').textContent = 'PAUSE'; document.getElementById('modalTitle').textContent = 'Mission suspendue';
-      document.getElementById('modalBody').innerHTML = '';
-      document.getElementById('modalActions').innerHTML = `<button class="cta" id="resBtn">REPRENDRE</button><button class="cta secondary" id="quitBtn">MENU</button>`;
-      modal.classList.remove('hidden');
-      document.getElementById('resBtn').onclick = () => { modal.classList.add('hidden'); mode = 'play'; };
-      document.getElementById('quitBtn').onclick = () => { modal.classList.add('hidden'); showMenu(); };
-    };
+    document.querySelectorAll('.tab').forEach(tab => tab.onclick = () => { document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); tab.classList.add('active'); const k = tab.dataset.tab; document.getElementById('tabPlay').classList.toggle('hidden', k !== 'play'); document.getElementById('tabLoadout').classList.toggle('hidden', k !== 'loadout'); document.getElementById('tabShop').classList.toggle('hidden', k !== 'shop'); });
+    document.getElementById('launchBtn').onclick = startRun; document.getElementById('menuBtn').onclick = showMenu;
+    document.getElementById('pauseBtn').onclick = () => { if (mode !== 'play') return; mode = 'pause'; const m = document.getElementById('modalScreen'); document.getElementById('modalTag').textContent = 'PAUSE'; document.getElementById('modalTitle').textContent = 'En pause'; document.getElementById('modalBody').innerHTML = ''; document.getElementById('modalActions').innerHTML = `<button class="cta" id="resBtn">REPRENDRE</button><button class="cta secondary" id="quitBtn">MENU</button>`; m.classList.remove('hidden'); document.getElementById('resBtn').onclick = () => { m.classList.add('hidden'); mode = 'play'; }; document.getElementById('quitBtn').onclick = () => { m.classList.add('hidden'); showMenu(); }; };
 
-    function resize() {
-      const r = document.getElementById('app').getBoundingClientRect();
-      renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix();
-    }
+    function resize() { const r = document.getElementById('app').getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); }
     resize(); addEventListener('resize', resize);
-    rebuildWorldProps(WORLDS[save.world]); applyLoadoutVisuals(); renderMenu();
+    rebuildWorld(WORLDS[save.world]); applyVisuals(); renderMenu();
 
     let last = performance.now();
     (function loop(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt); renderer.render(scene, camera); requestAnimationFrame(loop); })(last);
